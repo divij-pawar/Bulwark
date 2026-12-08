@@ -58,8 +58,9 @@ e2e-demo: build ## End-to-end suite against in-process demo mode
 	@$(BIN) demo -accounts 200 -rps 300 > /dev/null 2>&1 & echo $$! > .demo.pid; \
 	$(BIN) e2e; rc=$$?; kill `cat .demo.pid`; rm -f .demo.pid; exit $$rc
 
-loadtest: build ## 60s open-loop load at 20k orders/s
-	$(BIN) loadgen -rps 20000 -duration 60s -prices-url http://localhost:7095/v1/prices
+RPS ?= 2000
+loadtest: build ## 60s open-loop load (RPS=2000 by default)
+	$(BIN) loadgen -rps $(RPS) -duration 60s -prices-url http://localhost:7095/v1/prices
 
 replay: build ## Rebuild state from the log and diff it against Postgres
 	$(BIN) replay
