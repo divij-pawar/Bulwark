@@ -1,0 +1,23 @@
+run:
+  timeout: 5m
+linters:
+  enable:
+    - errcheck
+    - govet
+    - staticcheck
+    - unused
+    - ineffassign
+    - gosimple
+    - bodyclose
+    - errorlint
+    - misspell
+    - gofmt
+    - revive
+linters-settings:
+  revive:
+    rules:
+      - name: exported
+        disabled: true
+issues:
+  exclude-dirs:
+    - gen

@@ -1,0 +1,22 @@
+# Shared configuration. Connection strings come from the bulwark-infra
+# ConfigMap and bulwark-secrets Secret, which each overlay provides.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bulwark-config
+data:
+  config.yaml: |
+    log_level: info
+    kafka:
+      partitions: 12
+      replication_factor: 3
+    tracing:
+      sample_ratio: 0.01
+    engine:
+      workers: 4
+      commit_interval: 250ms
+    gateway:
+      shards: 256
+      reservation_ttl: 2m
+    admin:
+      debug_endpoints: false

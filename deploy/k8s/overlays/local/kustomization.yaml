@@ -1,0 +1,31 @@
+# kind / k3d: points at Kafka, Postgres and Redis running on the host (for
+# example `docker compose up kafka-1 kafka-2 kafka-3 postgres redis`).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+configMapGenerator:
+  - name: bulwark-infra
+    namespace: bulwark
+    literals:
+      - BULWARK_KAFKA_BROKERS=host.docker.internal:9092,host.docker.internal:9094,host.docker.internal:9096
+      - BULWARK_REDIS_ADDR=host.docker.internal:6379
+secretGenerator:
+  - name: bulwark-secrets
+    namespace: bulwark
+    literals:
+      - BULWARK_POSTGRES_DSN=postgres://bulwark:bulwark@host.docker.internal:5432/bulwark?sslmode=disable
+patches:
+  - target: { kind: StatefulSet, name: gateway }
+    patch: |
+      - op: replace
+        path: /spec/replicas
+        value: 1
+      - op: replace
+        path: /spec/template/spec/containers/0/env/3/value
+        value: gateway-0.gateway.bulwark.svc:7070
+  - target: { kind: Deployment, name: admin }
+    patch: |
+      - op: replace
+        path: /spec/replicas
+        value: 1

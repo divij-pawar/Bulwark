@@ -1,0 +1,81 @@
+# The gateway is a StatefulSet because account ownership is computed with
+# rendezvous hashing over stable replica addresses. Scaling it means
+# changing replicas AND BULWARK_GATEWAY_PEERS together; only the accounts
+# owned by added or removed replicas move.
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+spec:
+  clusterIP: None
+  selector: { app: gateway }
+  ports:
+    - { name: grpc, port: 7070 }
+    - { name: http, port: 7071 }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: gateway
+spec:
+  serviceName: gateway
+  replicas: 3
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels: { app: gateway }
+  template:
+    metadata:
+      labels: { app: gateway }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "7071"
+    spec:
+      terminationGracePeriodSeconds: 30
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: { app: gateway }
+      containers:
+        - name: gateway
+          image: bulwark
+          args: ["gateway", "-config", "/etc/bulwark/config.yaml"]
+          env:
+            - name: POD_NAME
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
+            - name: BULWARK_INSTANCE
+              value: $(POD_NAME)
+            - name: BULWARK_GATEWAY_SELF
+              value: $(POD_NAME).gateway.bulwark.svc:7070
+            - name: BULWARK_GATEWAY_PEERS
+              value: gateway-0.gateway.bulwark.svc:7070,gateway-1.gateway.bulwark.svc:7070,gateway-2.gateway.bulwark.svc:7070
+          envFrom:
+            - configMapRef: { name: bulwark-infra }
+            - secretRef: { name: bulwark-secrets }
+          ports:
+            - { name: grpc, containerPort: 7070 }
+            - { name: http, containerPort: 7071 }
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 2
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: "1", memory: 512Mi }
+            limits: { memory: 1Gi }
+          volumeMounts:
+            - { name: config, mountPath: /etc/bulwark }
+      volumes:
+        - name: config
+          configMap: { name: bulwark-config }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: gateway
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: { app: gateway }

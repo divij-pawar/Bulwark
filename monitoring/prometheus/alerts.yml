@@ -1,0 +1,89 @@
+groups:
+  - name: bulwark
+    rules:
+      - alert: GatewayDecisionLatencyHigh
+        expr: bulwark:gateway_check_p99_seconds:1m > 0.0005
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: Pre-trade pipeline p99 above 500µs
+          runbook: docs/runbook.md#gateway-latency
+
+      - alert: GatewayPublishFailures
+        expr: increase(bulwark_gateway_publish_failures_total[5m]) > 0
+        labels: { severity: critical }
+        annotations:
+          summary: Accepted orders failed to reach the event log
+          runbook: docs/runbook.md#publish-failures
+
+      - alert: RejectRateSpike
+        expr: >
+          sum(rate(bulwark_gateway_decisions_total{result="rejected",reason!~"not_owner"}[5m]))
+          / sum(rate(bulwark_gateway_decisions_total[5m])) > 0.2
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: More than 20% of orders are being rejected
+          runbook: docs/runbook.md#reject-spike
+
+      - alert: GlobalKillSwitchEngaged
+        expr: increase(bulwark_gateway_decisions_total{reason="global_kill_switch"}[1m]) > 0
+        labels: { severity: critical }
+        annotations:
+          summary: Global kill switch is rejecting orders
+
+      - alert: EngineConsumerLagHigh
+        expr: sum(bulwark_consumer_lag_records{group="bulwark-engine"}) > 50000
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: Post-trade engine is falling behind account.events
+          runbook: docs/runbook.md#engine-lag
+
+      - alert: EngineFillToPersistSlow
+        expr: bulwark:engine_fill_to_persist_p99_seconds:1m > 2
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: Fills take more than 2s (p99) to reach the read model
+
+      - alert: DeadLetteredRecords
+        expr: increase(bulwark_engine_dlq_total[10m]) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: The engine dead-lettered records
+          runbook: docs/runbook.md#dlq
+
+      - alert: MarginCallsOpen
+        expr: sum(bulwark_risk_open_breaches{type="margin_call"}) > 0
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $value }} account(s) below maintenance margin"
+
+      - alert: DeleverageEscalated
+        expr: increase(bulwark_engine_sagas_total{state="escalated"}[10m]) > 0
+        labels: { severity: critical }
+        annotations:
+          summary: Auto-deleverage failed and killed an account; operator action needed
+          runbook: docs/runbook.md#saga-escalated
+
+      - alert: ControlPropagationSlow
+        expr: histogram_quantile(0.99, sum by (le) (rate(bulwark_gateway_control_propagation_seconds_bucket[5m]))) > 1
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: Limit and kill-switch changes take over 1s to reach gateways
+
+      - alert: OutboxRelaySlow
+        expr: histogram_quantile(0.99, sum by (le) (rate(bulwark_admin_outbox_relay_seconds_bucket[5m]))) > 2
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: Admin changes are slow to publish
+
+      - alert: ServiceDown
+        expr: up == 0
+        for: 30s
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.job }} {{ $labels.instance }} is not being scraped"

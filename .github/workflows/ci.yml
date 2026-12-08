@@ -1,0 +1,127 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - name: Vet
+        run: go vet ./...
+      - name: Unit tests (race detector)
+        run: go test -race -count=1 -coverprofile=coverage.out ./...
+      - name: Coverage
+        run: go tool cover -func=coverage.out | tail -1
+      - name: Benchmarks (smoke)
+        run: go test -run xxx -bench . -benchtime 200ms ./internal/...
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - uses: golangci/golangci-lint-action@v6
+        with: { version: v1.62.2 }
+      - uses: bufbuild/buf-action@v1
+        with:
+          lint: true
+          format: false
+          # Event schemas are a contract with every consumer of the log:
+          # fail the build on wire-incompatible changes.
+          breaking: ${{ github.event_name == 'pull_request' }}
+          breaking_against: ${{ github.event.repository.clone_url }}#branch=main
+          push: false
+      - name: Generated code is up to date
+        run: |
+          go install github.com/bufbuild/buf/cmd/buf@v1.47.2
+          go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.35.2
+          go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.5.1
+          buf generate && git diff --exit-code gen/
+
+  e2e-demo:
+    name: e2e (in-memory demo mode)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - run: go build -o bin/bulwark ./cmd/bulwark
+      - name: Run demo and the end-to-end suite
+        run: |
+          ./bin/bulwark demo -accounts 200 -rps 300 > demo.log 2>&1 &
+          ./bin/bulwark e2e -out e2e-demo.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-demo
+          path: |
+            e2e-demo.json
+            demo.log
+
+  e2e-compose:
+    name: e2e + replay verification (Kafka, Postgres, Redis)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - run: go build -o bin/bulwark ./cmd/bulwark
+      - name: Start the stack
+        run: docker compose up -d --build --wait gateway engine admin simulator
+      - name: Postgres store integration test
+        env:
+          BULWARK_TEST_POSTGRES_DSN: postgres://bulwark:bulwark@localhost:5432/bulwark?sslmode=disable
+        run: go test -count=1 ./internal/store/pgstore/
+      - name: End-to-end suite
+        run: ./bin/bulwark e2e -out e2e-compose.json
+      - name: Load, then verify the read model against the log
+        run: |
+          curl -fsS -XPOST -H 'X-API-Key: dev-operator-key' localhost:7090/v1/seed \
+            -d '{"prefix":"acct","accounts":2000,"collateral":"100000"}'
+          sleep 5
+          ./bin/bulwark loadgen -rps 2000 -duration 30s -accounts 2000 -out loadgen.json
+          sleep 10
+          BULWARK_KAFKA_REPLICATION=3 ./bin/bulwark replay -out replay.json
+      - if: always()
+        run: docker compose logs --no-color > compose.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-compose
+          path: |
+            e2e-compose.json
+            loadgen.json
+            replay.json
+            compose.log
+
+  infra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: 1.9.8 }
+      - name: Terraform fmt and validate
+        working-directory: deploy/terraform/aws
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false -input=false
+          terraform validate
+      - name: Render Kubernetes manifests
+        run: |
+          cp deploy/k8s/overlays/aws/infra.env.example deploy/k8s/overlays/aws/infra.env
+          cp deploy/k8s/overlays/aws/secrets.env.example deploy/k8s/overlays/aws/secrets.env
+          for o in local aws; do kubectl kustomize deploy/k8s/overlays/$o > /dev/null; done
+      - name: Docker compose config
+        run: docker compose config -q

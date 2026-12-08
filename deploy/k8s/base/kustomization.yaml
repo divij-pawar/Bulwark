@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: bulwark
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: bulwark
+    includeSelectors: false
+resources:
+  - namespace.yaml
+  - config.yaml
+  - gateway.yaml
+  - engine.yaml
+  - admin.yaml
+  - simulator.yaml
+images:
+  - name: bulwark
+    newName: bulwark
+    newTag: local

@@ -1,0 +1,16 @@
+groups:
+  - name: bulwark-recording
+    interval: 5s
+    rules:
+      - record: bulwark:gateway_decisions:rate1m
+        expr: sum by (result) (rate(bulwark_gateway_decisions_total[1m]))
+      - record: bulwark:gateway_rejects_by_reason:rate1m
+        expr: sum by (reason) (rate(bulwark_gateway_decisions_total{result="rejected"}[1m]))
+      - record: bulwark:gateway_check_p99_seconds:1m
+        expr: histogram_quantile(0.99, sum by (le) (rate(bulwark_gateway_check_duration_seconds_bucket[1m])))
+      - record: bulwark:engine_fills:rate1m
+        expr: sum(rate(bulwark_engine_events_total{type="fill"}[1m]))
+      - record: bulwark:engine_fill_to_persist_p99_seconds:1m
+        expr: histogram_quantile(0.99, sum by (le) (rate(bulwark_engine_fill_to_persist_seconds_bucket[1m])))
+      - record: bulwark:consumer_lag:sum
+        expr: sum by (group, topic) (bulwark_consumer_lag_records)

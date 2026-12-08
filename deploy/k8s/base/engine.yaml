@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: engine
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: engine }
+  template:
+    metadata:
+      labels: { app: engine }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "7081"
+    spec:
+      # Workers flush state and leave the consumer group on SIGTERM, so
+      # partitions move immediately instead of after the session timeout.
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: engine
+          image: bulwark
+          args: ["engine", "-config", "/etc/bulwark/config.yaml"]
+          env:
+            - name: BULWARK_INSTANCE
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
+          envFrom:
+            - configMapRef: { name: bulwark-infra }
+            - secretRef: { name: bulwark-secrets }
+          ports:
+            - { name: http, containerPort: 7081 }
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 2
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: "2", memory: 1Gi }
+            limits: { memory: 2Gi }
+          volumeMounts:
+            - { name: config, mountPath: /etc/bulwark }
+      volumes:
+        - name: config
+          configMap: { name: bulwark-config }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: engine
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: { app: engine }
+---
+# Scale on consumer lag, not CPU: lag is the signal that accounts are being
+# risk-checked late. Max replicas is bounded by the partition count (12)
+# divided by workers per pod; more pods than partitions would sit idle.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: engine
+spec:
+  scaleTargetRef:
+    name: engine
+  minReplicaCount: 2
+  maxReplicaCount: 6
+  pollingInterval: 15
+  cooldownPeriod: 300
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          policies:
+            - { type: Pods, value: 2, periodSeconds: 30 }
+        scaleDown:
+          stabilizationWindowSeconds: 300
+          policies:
+            - { type: Pods, value: 1, periodSeconds: 60 }
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServersFromEnv: BULWARK_KAFKA_BROKERS
+        consumerGroup: bulwark-engine
+        topic: account.events
+        lagThreshold: "20000"
+        activationLagThreshold: "1000"
+        offsetResetPolicy: earliest
+        allowIdleConsumers: "false"

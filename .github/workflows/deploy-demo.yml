@@ -1,0 +1,73 @@
+# Spins up a temporary AWS environment for a live demo and schedules its
+# own destruction. Nothing here runs unless someone presses "Run workflow".
+#
+# Required repository secrets:
+#   AWS_ROLE_ARN    IAM role trusted for GitHub OIDC with rights to create the stack
+#   TF_STATE_BUCKET S3 bucket for Terraform state
+name: deploy-demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: Hours until automatic teardown
+        default: "3"
+        required: true
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency: demo-environment
+
+env:
+  AWS_REGION: us-east-1
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: 1.9.8, terraform_wrapper: false }
+
+      - name: Terraform apply (demo sizing)
+        working-directory: deploy/terraform/aws
+        run: |
+          EXPIRES=$(date -u -d "+${{ inputs.hours }} hours" +%Y-%m-%dT%H:%M:%SZ)
+          terraform init -input=false \
+            -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}" \
+            -backend-config="key=bulwark/demo.tfstate" -backend-config="region=${AWS_REGION}"
+          terraform apply -auto-approve -input=false -var size=demo -var expires_at=$EXPIRES
+          echo "Stack expires at $EXPIRES" >> $GITHUB_STEP_SUMMARY
+
+      - name: Build and push image
+        working-directory: deploy/terraform/aws
+        run: |
+          REPO=$(terraform output -raw ecr_repository_url)
+          aws ecr get-login-password | docker login --username AWS --password-stdin ${REPO%/*}
+          docker build -f ../../docker/Dockerfile -t $REPO:${GITHUB_SHA::12} ../../..
+          docker push $REPO:${GITHUB_SHA::12}
+          echo "IMAGE=$REPO:${GITHUB_SHA::12}" >> $GITHUB_ENV
+
+      - name: Install KEDA and deploy
+        working-directory: deploy/terraform/aws
+        run: |
+          aws eks update-kubeconfig --name $(terraform output -raw cluster_name)
+          helm repo add kedacore https://kedacore.github.io/charts
+          helm upgrade --install keda kedacore/keda --namespace keda --create-namespace --version 2.16.0 --wait
+          cd ../../k8s/overlays/aws
+          cat > infra.env <<ENV
+          BULWARK_KAFKA_BROKERS=$(cd ../../../terraform/aws && terraform output -raw kafka_brokers)
+          BULWARK_REDIS_ADDR=$(cd ../../../terraform/aws && terraform output -raw redis_addr)
+          BULWARK_KAFKA_REPLICATION=2
+          ENV
+          echo "BULWARK_POSTGRES_DSN=$(cd ../../../terraform/aws && terraform output -raw postgres_dsn)" > secrets.env
+          kustomize edit set image bulwark=$IMAGE
+          kubectl apply -k .
+          kubectl -n bulwark rollout status statefulset/gateway --timeout=10m
+          kubectl -n bulwark rollout status deployment/engine --timeout=10m

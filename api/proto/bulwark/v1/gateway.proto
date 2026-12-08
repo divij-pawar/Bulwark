@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package bulwark.v1;
+
+import "bulwark/v1/types.proto";
+
+// RiskGatewayService performs synchronous pre-trade risk checks. Accepted
+// orders reserve exposure and are forwarded to the execution venue.
+service RiskGatewayService {
+  rpc CheckOrder(CheckOrderRequest) returns (CheckOrderResponse);
+  rpc CheckOrderBatch(CheckOrderBatchRequest) returns (CheckOrderBatchResponse);
+  // Bidirectional stream for high-rate clients: one decision per order, in
+  // order.
+  rpc StreamOrders(stream StreamOrdersRequest) returns (stream StreamOrdersResponse);
+}
+
+enum RejectReason {
+  // Accepted orders carry REJECT_REASON_UNSPECIFIED.
+  REJECT_REASON_UNSPECIFIED = 0;
+  REJECT_REASON_INVALID_ORDER = 1;
+  REJECT_REASON_NOT_OWNER = 2;
+  REJECT_REASON_GLOBAL_KILL_SWITCH = 3;
+  REJECT_REASON_SYMBOL_KILL_SWITCH = 4;
+  REJECT_REASON_ACCOUNT_KILLED = 5;
+  REJECT_REASON_REDUCE_ONLY = 6;
+  REJECT_REASON_UNKNOWN_INSTRUMENT = 7;
+  REJECT_REASON_NO_MARK_PRICE = 8;
+  REJECT_REASON_PRICE_BAND = 9;
+  REJECT_REASON_MAX_ORDER_QTY = 10;
+  REJECT_REASON_MAX_ORDER_NOTIONAL = 11;
+  REJECT_REASON_RATE_LIMITED = 12;
+  REJECT_REASON_POSITION_LIMIT = 13;
+  REJECT_REASON_GROSS_EXPOSURE = 14;
+  REJECT_REASON_NET_EXPOSURE = 15;
+  REJECT_REASON_INSUFFICIENT_MARGIN = 16;
+  REJECT_REASON_SPOT_SHORT = 17;
+  REJECT_REASON_GLOBAL_RATE_LIMITED = 18;
+}
+
+message Decision {
+  string order_id = 1;
+  string client_order_id = 2;
+  bool accepted = 3;
+  RejectReason reason = 4;
+  string detail = 5;
+  // Time spent inside the check pipeline.
+  int64 latency_ns = 6;
+  // Set with REJECT_REASON_NOT_OWNER: address of the replica owning the account.
+  string owner_hint = 7;
+  // True when client_order_id was seen before; the original decision is returned.
+  bool duplicate = 8;
+}
+
+message CheckOrderRequest {
+  Order order = 1;
+}
+
+message CheckOrderResponse {
+  Decision decision = 1;
+}
+
+message CheckOrderBatchRequest {
+  repeated Order orders = 1;
+}
+
+message CheckOrderBatchResponse {
+  repeated Decision decisions = 1;
+}
+
+message StreamOrdersRequest {
+  Order order = 1;
+}
+
+message StreamOrdersResponse {
+  Decision decision = 1;
+}

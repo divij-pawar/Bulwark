@@ -1,0 +1,196 @@
+syntax = "proto3";
+
+package bulwark.v1;
+
+import "bulwark/v1/types.proto";
+
+// Envelope wraps every record written to Kafka. The payload type is carried
+// by the oneof; `type` and `version` exist so consumers can route and reject
+// unknown versions without decoding the payload.
+message Envelope {
+  string event_id = 1;
+  string type = 2;
+  uint32 version = 3;
+  // The order (or breach) that started the causal chain.
+  string correlation_id = 4;
+  // The event that directly caused this one.
+  string causation_id = 5;
+  int64 produced_at_ns = 6;
+  // W3C traceparent of the producing span.
+  string trace_parent = 7;
+
+  oneof payload {
+    OrderAccepted order_accepted = 10;
+    Fill fill = 11;
+    OrderClosed order_closed = 12;
+    Deposit deposit = 13;
+    Tick tick = 14;
+    ControlEvent control = 15;
+    AccountSnapshot snapshot = 16;
+    Breach breach = 17;
+    SagaEvent saga = 18;
+    Probe probe = 19;
+  }
+}
+
+message OrderAccepted {
+  Order order = 1;
+}
+
+message Fill {
+  string fill_id = 1;
+  string order_id = 2;
+  string account_id = 3;
+  string symbol = 4;
+  Side side = 5;
+  int64 qty = 6;
+  int64 price = 7;
+  int64 fee = 8;
+  bool liquidation = 9;
+  int64 exec_ts_ns = 10;
+}
+
+enum CloseReason {
+  CLOSE_REASON_UNSPECIFIED = 0;
+  CLOSE_REASON_FILLED = 1;
+  CLOSE_REASON_EXPIRED = 2;
+  CLOSE_REASON_CANCELED = 3;
+}
+
+// OrderClosed is emitted once an order can no longer fill. It releases the
+// exposure the gateway reserved for the unfilled remainder.
+message OrderClosed {
+  string order_id = 1;
+  string account_id = 2;
+  string symbol = 3;
+  Side side = 4;
+  int64 filled_qty = 5;
+  int64 leaves_qty = 6;
+  CloseReason reason = 7;
+}
+
+// Deposit credits (or, when negative, debits) account collateral.
+message Deposit {
+  string account_id = 1;
+  int64 amount = 2;
+  string reference = 3;
+}
+
+message Tick {
+  string symbol = 1;
+  int64 price = 2;
+  int64 seq = 3;
+}
+
+enum KillScope {
+  KILL_SCOPE_UNSPECIFIED = 0;
+  KILL_SCOPE_GLOBAL = 1;
+  KILL_SCOPE_SYMBOL = 2;
+}
+
+message KillSwitch {
+  KillScope scope = 1;
+  string symbol = 2;
+  bool enabled = 3;
+}
+
+message AccountModeChange {
+  string account_id = 1;
+  AccountMode mode = 2;
+}
+
+// ControlEvent is published to the compacted risk.control topic. The record
+// key identifies what is being controlled so compaction keeps the latest
+// value for each.
+message ControlEvent {
+  string actor = 1;
+  string reason = 2;
+  oneof kind {
+    KillSwitch kill_switch = 10;
+    AccountModeChange account_mode = 11;
+    Limits limits = 12;
+  }
+}
+
+message PositionSnapshot {
+  string symbol = 1;
+  int64 qty = 2;
+  int64 avg_price = 3;
+  int64 mark_price = 4;
+  int64 unrealized_pnl = 5;
+  int64 realized_pnl = 6;
+  int64 notional = 7;
+}
+
+message AccountSnapshot {
+  string account_id = 1;
+  int64 balance = 2;
+  int64 equity = 3;
+  int64 unrealized_pnl = 4;
+  int64 realized_pnl = 5;
+  int64 gross_notional = 6;
+  int64 net_notional = 7;
+  int64 initial_margin = 8;
+  int64 maint_margin = 9;
+  int64 var_95 = 10;
+  int64 var_99 = 11;
+  AccountMode mode = 12;
+  repeated PositionSnapshot positions = 13;
+  int32 partition = 14;
+  int64 offset = 15;
+  int64 as_of_ns = 16;
+}
+
+enum BreachType {
+  BREACH_TYPE_UNSPECIFIED = 0;
+  BREACH_TYPE_MARGIN_CALL = 1;
+  BREACH_TYPE_GROSS_EXPOSURE = 2;
+  BREACH_TYPE_NET_EXPOSURE = 3;
+  BREACH_TYPE_POSITION_LIMIT = 4;
+  BREACH_TYPE_VAR_LIMIT = 5;
+}
+
+enum Severity {
+  SEVERITY_UNSPECIFIED = 0;
+  SEVERITY_WARNING = 1;
+  SEVERITY_CRITICAL = 2;
+}
+
+message Breach {
+  string breach_id = 1;
+  string account_id = 2;
+  BreachType type = 3;
+  Severity severity = 4;
+  int64 value = 5;
+  int64 limit = 6;
+  string symbol = 7;
+  // A breach is reported once when it opens and once when it clears.
+  bool cleared = 8;
+}
+
+enum SagaState {
+  SAGA_STATE_UNSPECIFIED = 0;
+  SAGA_STATE_STARTED = 1;
+  SAGA_STATE_ORDERS_SENT = 2;
+  SAGA_STATE_RESOLVED = 3;
+  SAGA_STATE_ESCALATED = 4;
+}
+
+message SagaEvent {
+  string saga_id = 1;
+  string account_id = 2;
+  SagaState state = 3;
+  int32 attempt = 4;
+  repeated string order_ids = 5;
+  string detail = 6;
+}
+
+// Probe events measure per-partition processing liveness. The chaos harness
+// writes probes into account.events; the engine owning the partition echoes
+// them to risk.probes.
+message Probe {
+  string probe_id = 1;
+  int32 partition = 2;
+  int64 sent_at_ns = 3;
+  string instance = 4;
+}

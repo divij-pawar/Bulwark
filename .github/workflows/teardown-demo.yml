@@ -1,0 +1,51 @@
+# Destroys the demo stack once its expires_at has passed (checked hourly),
+# or immediately when run by hand. This is the safety net that keeps a
+# forgotten demo from running up a bill.
+name: teardown-demo
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Destroy now regardless of expiry
+        type: boolean
+        default: true
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency: demo-environment
+
+env:
+  AWS_REGION: us-east-1
+
+jobs:
+  teardown:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: 1.9.8, terraform_wrapper: false }
+      - name: Destroy if expired
+        working-directory: deploy/terraform/aws
+        run: |
+          terraform init -input=false \
+            -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}" \
+            -backend-config="key=bulwark/demo.tfstate" -backend-config="region=${AWS_REGION}"
+          if [ -z "$(terraform state list 2>/dev/null)" ]; then
+            echo "No demo stack deployed."; exit 0
+          fi
+          EXPIRES=$(terraform output -raw expires_at 2>/dev/null || true)
+          NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          if [ "${{ inputs.force }}" != "true" ] && [ -n "$EXPIRES" ] && [[ "$NOW" < "$EXPIRES" ]]; then
+            echo "Stack expires at $EXPIRES; nothing to do."; exit 0
+          fi
+          terraform destroy -auto-approve -input=false -var size=demo -var expires_at="$EXPIRES"
+          echo "Destroyed demo stack (expired $EXPIRES)" >> $GITHUB_STEP_SUMMARY

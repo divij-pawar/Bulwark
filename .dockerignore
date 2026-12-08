@@ -1,0 +1,6 @@
+bin/
+.git/
+deploy/terraform/
+docs/
+*.out
+*.test

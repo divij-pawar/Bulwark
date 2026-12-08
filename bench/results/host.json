@@ -1,0 +1,11 @@
+{
+  "cpu": "AMD Ryzen 5 3450U with Radeon Vega Mobile Gfx",
+  "threads": 8,
+  "avg_mhz_at_start": "1401",
+  "mem_gb": 13.0,
+  "kernel": "7.0.0-44-generic",
+  "docker": "29.9.2",
+  "loadavg_at_start": "7.54 18.53 21.48",
+  "cpu_pressure_at_start": "some avg10=18.27 avg60=17.67 avg300=39.84 total=2243121250",
+  "go": "go1.27.4"
+}

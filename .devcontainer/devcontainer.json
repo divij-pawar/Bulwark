@@ -1,0 +1,21 @@
+{
+  "name": "bulwark",
+  "image": "mcr.microsoft.com/devcontainers/go:1-1.26-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "hostRequirements": { "cpus": 4, "memory": "8gb" },
+  "forwardPorts": [3000, 7090, 7095, 9090, 16686],
+  "portsAttributes": {
+    "3000": { "label": "Grafana", "onAutoForward": "openBrowser" },
+    "7090": { "label": "Admin API" },
+    "7095": { "label": "Simulator" },
+    "9090": { "label": "Prometheus" },
+    "16686": { "label": "Jaeger" }
+  },
+  "postCreateCommand": "go build -o bin/bulwark ./cmd/bulwark",
+  "customizations": {
+    "vscode": { "extensions": ["golang.go", "zxh404.vscode-proto3"] },
+    "codespaces": { "openFiles": ["README.md"] }
+  }
+}

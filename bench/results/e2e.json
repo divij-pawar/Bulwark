@@ -1,0 +1,75 @@
+{
+  "passed": 10,
+  "failed": 0,
+  "timings_ms": {
+    "deposit_to_gateway": 27.032,
+    "deposit_to_gateway_lev": 42.45,
+    "kill_switch_release": 43.839,
+    "kill_switch_to_enforced": 107.047,
+    "limit_change_to_enforced": 50.641,
+    "shock_to_saga_resolved": 768.432,
+    "shock_to_saga_started": 247.056
+  },
+  "steps": [
+    {
+      "name": "services ready",
+      "ok": true,
+      "detail": "in 7ms",
+      "ms": 7.511
+    },
+    {
+      "name": "deposit reaches the gateway",
+      "ok": true,
+      "detail": "funded e2e6254-main in 27.0 ms",
+      "ms": 27.052
+    },
+    {
+      "name": "reject reasons",
+      "ok": true,
+      "detail": "7 reasons verified",
+      "ms": 11.427
+    },
+    {
+      "name": "duplicate client order id",
+      "ok": true,
+      "detail": "retry returned the original decision",
+      "ms": 5.052
+    },
+    {
+      "name": "account limit change is enforced",
+      "ok": true,
+      "detail": "enforced 50.6 ms after the API call",
+      "ms": 63.551
+    },
+    {
+      "name": "symbol kill switch",
+      "ok": true,
+      "detail": "engaged in 107.0 ms, released in 43.8 ms",
+      "ms": 150.94
+    },
+    {
+      "name": "read model matches fills",
+      "ok": true,
+      "detail": "23 fills reconcile with 1 positions",
+      "ms": 50.444
+    },
+    {
+      "name": "margin call triggers auto-deleverage",
+      "ok": true,
+      "detail": "saga started 247 ms after the shock, resolved in 768 ms (restored after 2 attempt(s): equity 1612.65649575, maintenance 627.41310875)",
+      "ms": 1174.385
+    },
+    {
+      "name": "poison record is dead-lettered",
+      "ok": true,
+      "detail": "captured: poison record: invalid fill poison-dn4llng8ctds (symbol \"DELISTED-PERP\")",
+      "ms": 41.678
+    },
+    {
+      "name": "operator actions are audited",
+      "ok": true,
+      "detail": "7 recent entries",
+      "ms": 6.311
+    }
+  ]
+}

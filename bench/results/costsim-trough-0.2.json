@@ -1,0 +1,1745 @@
+{
+  "static_replicas": 11,
+  "static_replica_hours": 264,
+  "auto_replica_hours": 97.88,
+  "static_cost_usd_per_day": 44.88,
+  "auto_cost_usd_per_day": 16.64,
+  "savings_pct": 62.93,
+  "auto_avg_replicas": 4.08,
+  "auto_max_replicas": 11,
+  "scale_events": 53,
+  "slo_miss_minutes": 2.88,
+  "max_backlog_sec": 16,
+  "static_avg_utilization": 0.21,
+  "auto_avg_utilization": 0.56,
+  "timeline_5min": [
+    {
+      "minute": 0,
+      "rate": 33016,
+      "replicas": 2,
+      "backlog_records": 0
+    },
+    {
+      "minute": 5,
+      "rate": 34081,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 10,
+      "rate": 36450,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 15,
+      "rate": 37120,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 20,
+      "rate": 36584,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 25,
+      "rate": 43150,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 30,
+      "rate": 38937,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 35,
+      "rate": 38623,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 40,
+      "rate": 40042,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 45,
+      "rate": 35933,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 50,
+      "rate": 38573,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 55,
+      "rate": 38948,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 60,
+      "rate": 40561,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 65,
+      "rate": 42093,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 70,
+      "rate": 38753,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 75,
+      "rate": 39917,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 80,
+      "rate": 40048,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 85,
+      "rate": 42680,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 90,
+      "rate": 43396,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 95,
+      "rate": 38732,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 100,
+      "rate": 42446,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 105,
+      "rate": 39790,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 110,
+      "rate": 45809,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 115,
+      "rate": 37692,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 120,
+      "rate": 43723,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 125,
+      "rate": 42073,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 130,
+      "rate": 43460,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 135,
+      "rate": 42351,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 140,
+      "rate": 42880,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 145,
+      "rate": 41577,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 150,
+      "rate": 43164,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 155,
+      "rate": 35465,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 160,
+      "rate": 40766,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 165,
+      "rate": 42718,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 170,
+      "rate": 40533,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 175,
+      "rate": 40750,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 180,
+      "rate": 63622,
+      "replicas": 10,
+      "backlog_records": 0
+    },
+    {
+      "minute": 185,
+      "rate": 40569,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 190,
+      "rate": 41405,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 195,
+      "rate": 44019,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 200,
+      "rate": 36955,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 205,
+      "rate": 38098,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 210,
+      "rate": 37782,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 215,
+      "rate": 39386,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 220,
+      "rate": 38802,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 225,
+      "rate": 36077,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 230,
+      "rate": 36865,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 235,
+      "rate": 38737,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 240,
+      "rate": 35168,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 245,
+      "rate": 36105,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 250,
+      "rate": 34991,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 255,
+      "rate": 35305,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 260,
+      "rate": 33568,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 265,
+      "rate": 31663,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 270,
+      "rate": 34058,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 275,
+      "rate": 34774,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 280,
+      "rate": 32222,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 285,
+      "rate": 31779,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 290,
+      "rate": 32794,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 295,
+      "rate": 28905,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 300,
+      "rate": 30718,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 305,
+      "rate": 33012,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 310,
+      "rate": 30954,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 315,
+      "rate": 27270,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 320,
+      "rate": 29056,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 325,
+      "rate": 28946,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 330,
+      "rate": 29396,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 335,
+      "rate": 28003,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 340,
+      "rate": 28219,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 345,
+      "rate": 28639,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 350,
+      "rate": 26046,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 355,
+      "rate": 27578,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 360,
+      "rate": 24470,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 365,
+      "rate": 24210,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 370,
+      "rate": 26430,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 375,
+      "rate": 22188,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 380,
+      "rate": 24819,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 385,
+      "rate": 24303,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 390,
+      "rate": 26150,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 395,
+      "rate": 23697,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 400,
+      "rate": 24610,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 405,
+      "rate": 24152,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 410,
+      "rate": 22313,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 415,
+      "rate": 21008,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 420,
+      "rate": 23540,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 425,
+      "rate": 29094,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 430,
+      "rate": 25831,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 435,
+      "rate": 21278,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 440,
+      "rate": 22181,
+      "replicas": 2,
+      "backlog_records": 0
+    },
+    {
+      "minute": 445,
+      "rate": 19561,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 450,
+      "rate": 23041,
+      "replicas": 2,
+      "backlog_records": 0
+    },
+    {
+      "minute": 455,
+      "rate": 20356,
+      "replicas": 2,
+      "backlog_records": 0
+    },
+    {
+      "minute": 460,
+      "rate": 31806,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 465,
+      "rate": 25120,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 470,
+      "rate": 21857,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 475,
+      "rate": 22290,
+      "replicas": 2,
+      "backlog_records": 0
+    },
+    {
+      "minute": 480,
+      "rate": 21908,
+      "replicas": 2,
+      "backlog_records": 0
+    },
+    {
+      "minute": 485,
+      "rate": 22633,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 490,
+      "rate": 24432,
+      "replicas": 2,
+      "backlog_records": 0
+    },
+    {
+      "minute": 495,
+      "rate": 21585,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 500,
+      "rate": 22739,
+      "replicas": 2,
+      "backlog_records": 0
+    },
+    {
+      "minute": 505,
+      "rate": 23081,
+      "replicas": 2,
+      "backlog_records": 0
+    },
+    {
+      "minute": 510,
+      "rate": 22750,
+      "replicas": 2,
+      "backlog_records": 0
+    },
+    {
+      "minute": 515,
+      "rate": 22514,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 520,
+      "rate": 22451,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 525,
+      "rate": 24719,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 530,
+      "rate": 23272,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 535,
+      "rate": 24275,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 540,
+      "rate": 25928,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 545,
+      "rate": 26603,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 550,
+      "rate": 26575,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 555,
+      "rate": 27934,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 560,
+      "rate": 27197,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 565,
+      "rate": 27278,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 570,
+      "rate": 26764,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 575,
+      "rate": 26498,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 580,
+      "rate": 30558,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 585,
+      "rate": 26415,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 590,
+      "rate": 27846,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 595,
+      "rate": 29107,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 600,
+      "rate": 30768,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 605,
+      "rate": 33025,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 610,
+      "rate": 33081,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 615,
+      "rate": 33059,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 620,
+      "rate": 31942,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 625,
+      "rate": 37198,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 630,
+      "rate": 35269,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 635,
+      "rate": 34826,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 640,
+      "rate": 35241,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 645,
+      "rate": 39729,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 650,
+      "rate": 37294,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 655,
+      "rate": 36365,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 660,
+      "rate": 42013,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 665,
+      "rate": 37564,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 670,
+      "rate": 39214,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 675,
+      "rate": 43870,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 680,
+      "rate": 44690,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 685,
+      "rate": 45404,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 690,
+      "rate": 50688,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 695,
+      "rate": 44201,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 700,
+      "rate": 50327,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 705,
+      "rate": 45136,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 710,
+      "rate": 49194,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 715,
+      "rate": 47662,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 720,
+      "rate": 54034,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 725,
+      "rate": 51654,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 730,
+      "rate": 51408,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 735,
+      "rate": 46716,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 740,
+      "rate": 52878,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 745,
+      "rate": 53348,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 750,
+      "rate": 55839,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 755,
+      "rate": 53823,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 760,
+      "rate": 51382,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 765,
+      "rate": 55025,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 770,
+      "rate": 62268,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 775,
+      "rate": 60566,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 780,
+      "rate": 59856,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 785,
+      "rate": 59309,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 790,
+      "rate": 55514,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 795,
+      "rate": 58224,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 800,
+      "rate": 61933,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 805,
+      "rate": 59739,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 810,
+      "rate": 64924,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 815,
+      "rate": 60458,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 820,
+      "rate": 66091,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 825,
+      "rate": 66155,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 830,
+      "rate": 61389,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 835,
+      "rate": 63761,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 840,
+      "rate": 67857,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 845,
+      "rate": 68353,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 850,
+      "rate": 60894,
+      "replicas": 7,
+      "backlog_records": 0
+    },
+    {
+      "minute": 855,
+      "rate": 66588,
+      "replicas": 7,
+      "backlog_records": 0
+    },
+    {
+      "minute": 860,
+      "rate": 61423,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 865,
+      "rate": 65490,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 870,
+      "rate": 67445,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 875,
+      "rate": 67360,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 880,
+      "rate": 59720,
+      "replicas": 7,
+      "backlog_records": 0
+    },
+    {
+      "minute": 885,
+      "rate": 62946,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 890,
+      "rate": 67606,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 895,
+      "rate": 65798,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 900,
+      "rate": 70194,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 905,
+      "rate": 62397,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 910,
+      "rate": 64412,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 915,
+      "rate": 64908,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 920,
+      "rate": 60554,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 925,
+      "rate": 59392,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 930,
+      "rate": 64257,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 935,
+      "rate": 67025,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 940,
+      "rate": 56543,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 945,
+      "rate": 66023,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 950,
+      "rate": 62888,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 955,
+      "rate": 61679,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 960,
+      "rate": 61362,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 965,
+      "rate": 61177,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 970,
+      "rate": 61065,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 975,
+      "rate": 58079,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 980,
+      "rate": 86436,
+      "replicas": 9,
+      "backlog_records": 0
+    },
+    {
+      "minute": 985,
+      "rate": 61723,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 990,
+      "rate": 53270,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 995,
+      "rate": 53045,
+      "replicas": 6,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1000,
+      "rate": 51754,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1005,
+      "rate": 57049,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1010,
+      "rate": 50593,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1015,
+      "rate": 52064,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1020,
+      "rate": 52306,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1025,
+      "rate": 95124,
+      "replicas": 11,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1030,
+      "rate": 65106,
+      "replicas": 7,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1035,
+      "rate": 57040,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1040,
+      "rate": 48927,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1045,
+      "rate": 43686,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1050,
+      "rate": 47060,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1055,
+      "rate": 45017,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1060,
+      "rate": 48159,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1065,
+      "rate": 40521,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1070,
+      "rate": 45895,
+      "replicas": 5,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1075,
+      "rate": 39027,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1080,
+      "rate": 40620,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1085,
+      "rate": 42118,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1090,
+      "rate": 35641,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1095,
+      "rate": 34967,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1100,
+      "rate": 38590,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1105,
+      "rate": 34815,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1110,
+      "rate": 37473,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1115,
+      "rate": 35771,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1120,
+      "rate": 34771,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1125,
+      "rate": 31440,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1130,
+      "rate": 32213,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1135,
+      "rate": 29623,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1140,
+      "rate": 31374,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1145,
+      "rate": 33110,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1150,
+      "rate": 31951,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1155,
+      "rate": 30020,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1160,
+      "rate": 28603,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1165,
+      "rate": 27498,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1170,
+      "rate": 28690,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1175,
+      "rate": 30226,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1180,
+      "rate": 28254,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1185,
+      "rate": 25612,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1190,
+      "rate": 28390,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1195,
+      "rate": 26841,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1200,
+      "rate": 27298,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1205,
+      "rate": 26065,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1210,
+      "rate": 68324,
+      "replicas": 3,
+      "backlog_records": 280897
+    },
+    {
+      "minute": 1215,
+      "rate": 43378,
+      "replicas": 7,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1220,
+      "rate": 32795,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1225,
+      "rate": 26079,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1230,
+      "rate": 27053,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1235,
+      "rate": 25879,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1240,
+      "rate": 23653,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1245,
+      "rate": 23422,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1250,
+      "rate": 27444,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1255,
+      "rate": 26006,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1260,
+      "rate": 24547,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1265,
+      "rate": 24654,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1270,
+      "rate": 23615,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1275,
+      "rate": 24676,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1280,
+      "rate": 24360,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1285,
+      "rate": 26109,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1290,
+      "rate": 25052,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1295,
+      "rate": 26225,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1300,
+      "rate": 25111,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1305,
+      "rate": 25447,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1310,
+      "rate": 27968,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1315,
+      "rate": 26290,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1320,
+      "rate": 26648,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1325,
+      "rate": 25464,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1330,
+      "rate": 29474,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1335,
+      "rate": 27971,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1340,
+      "rate": 28728,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1345,
+      "rate": 27916,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1350,
+      "rate": 27769,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1355,
+      "rate": 31161,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1360,
+      "rate": 29460,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1365,
+      "rate": 31824,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1370,
+      "rate": 31540,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1375,
+      "rate": 27586,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1380,
+      "rate": 33028,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1385,
+      "rate": 33420,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1390,
+      "rate": 30569,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1395,
+      "rate": 33093,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1400,
+      "rate": 33677,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1405,
+      "rate": 33684,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1410,
+      "rate": 32300,
+      "replicas": 3,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1415,
+      "rate": 34913,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1420,
+      "rate": 35547,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1425,
+      "rate": 33722,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1430,
+      "rate": 34852,
+      "replicas": 4,
+      "backlog_records": 0
+    },
+    {
+      "minute": 1435,
+      "rate": 36042,
+      "replicas": 4,
+      "backlog_records": 0
+    }
+  ]
+}

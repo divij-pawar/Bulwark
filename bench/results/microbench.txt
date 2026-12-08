@@ -1,0 +1,24 @@
+goos: linux
+goarch: amd64
+pkg: github.com/bulwark-rms/bulwark/internal/pretrade
+cpu: AMD Ryzen 5 3450U with Radeon Vega Mobile Gfx  
+BenchmarkCheckOrder     	  403304	      7555 ns/op	     853 B/op	      10 allocs/op
+BenchmarkCheckOrder-8   	 1294557	      2731 ns/op	     855 B/op	      11 allocs/op
+PASS
+ok  	github.com/bulwark-rms/bulwark/internal/pretrade	10.332s
+goos: linux
+goarch: amd64
+pkg: github.com/bulwark-rms/bulwark/internal/ledger
+cpu: AMD Ryzen 5 3450U with Radeon Vega Mobile Gfx  
+BenchmarkPositionApply     	94520608	        37.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPositionApply-8   	87829849	        39.65 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/bulwark-rms/bulwark/internal/ledger	7.061s
+goos: linux
+goarch: amd64
+pkg: github.com/bulwark-rms/bulwark/internal/domain
+cpu: AMD Ryzen 5 3450U with Radeon Vega Mobile Gfx  
+BenchmarkMul     	202539979	        17.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMul-8   	190844976	        18.36 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/bulwark-rms/bulwark/internal/domain	7.070s

@@ -1,0 +1,921 @@
+{
+  "started": "2026-11-25T21:11:32.961256893Z",
+  "phases": [
+    {
+      "name": "warmup",
+      "target_rps": 1000,
+      "achieved_rps": 996.4,
+      "sent": 4997,
+      "accepted": 4940,
+      "rejected": 57,
+      "errors": 0,
+      "dropped": 0,
+      "latency_us": {
+        "p50": 2833,
+        "p90": 8335,
+        "p99": 35583,
+        "p999": 57759,
+        "max": 76159,
+        "mean": 4446.7
+      },
+      "server_pipeline_us": {
+        "p50": 16,
+        "p90": 26,
+        "p99": 338,
+        "p999": 5923,
+        "max": 14207,
+        "mean": 42.4
+      },
+      "duration_s": 5.01
+    },
+    {
+      "name": "base",
+      "target_rps": 1000,
+      "achieved_rps": 999.7,
+      "sent": 30000,
+      "accepted": 29704,
+      "rejected": 296,
+      "errors": 0,
+      "dropped": 0,
+      "latency_us": {
+        "p50": 2547,
+        "p90": 7419,
+        "p99": 18543,
+        "p999": 32591,
+        "max": 60031,
+        "mean": 3650.4
+      },
+      "server_pipeline_us": {
+        "p50": 16,
+        "p90": 27,
+        "p99": 560,
+        "p999": 5031,
+        "max": 34751,
+        "mean": 45.6
+      },
+      "duration_s": 30.01
+    },
+    {
+      "name": "spike",
+      "target_rps": 10000,
+      "achieved_rps": 8775.6,
+      "sent": 264515,
+      "accepted": 261898,
+      "rejected": 2617,
+      "errors": 0,
+      "dropped": 35485,
+      "latency_us": {
+        "p50": 72767,
+        "p90": 177023,
+        "p99": 418047,
+        "p999": 554495,
+        "max": 1288191,
+        "mean": 88883.5
+      },
+      "server_pipeline_us": {
+        "p50": 8,
+        "p90": 17,
+        "p99": 2639,
+        "p999": 35775,
+        "max": 129855,
+        "mean": 184.7
+      },
+      "duration_s": 30.14
+    },
+    {
+      "name": "recover",
+      "target_rps": 1000,
+      "achieved_rps": 999.6,
+      "sent": 30000,
+      "accepted": 29688,
+      "rejected": 312,
+      "errors": 0,
+      "dropped": 0,
+      "latency_us": {
+        "p50": 2977,
+        "p90": 9375,
+        "p99": 24879,
+        "p999": 47167,
+        "max": 84799,
+        "mean": 4501.6
+      },
+      "server_pipeline_us": {
+        "p50": 16,
+        "p90": 30,
+        "p99": 604,
+        "p999": 8559,
+        "max": 44255,
+        "mean": 61.5
+      },
+      "duration_s": 30.01
+    }
+  ],
+  "total": {
+    "name": "total",
+    "target_rps": 0,
+    "achieved_rps": 3460.3,
+    "sent": 329512,
+    "accepted": 326230,
+    "rejected": 3282,
+    "errors": 0,
+    "dropped": 35485,
+    "latency_us": {
+      "p50": 51871,
+      "p90": 165759,
+      "p99": 388863,
+      "p999": 546815,
+      "max": 1288191,
+      "mean": 72177.1
+    },
+    "server_pipeline_us": {
+      "p50": 8,
+      "p90": 20,
+      "p99": 1632,
+      "p999": 33151,
+      "max": 129855,
+      "mean": 158.7
+    },
+    "duration_s": 95.23
+  },
+  "timeline": [
+    {
+      "t_s": 1.00362782,
+      "phase": "warmup",
+      "rps": 998,
+      "p50_us": 4839,
+      "p99_us": 52767,
+      "errors": 0
+    },
+    {
+      "t_s": 2.004579348,
+      "phase": "warmup",
+      "rps": 1000,
+      "p50_us": 2289,
+      "p99_us": 9415,
+      "errors": 0
+    },
+    {
+      "t_s": 3.003704094,
+      "phase": "warmup",
+      "rps": 998,
+      "p50_us": 2675,
+      "p99_us": 14111,
+      "errors": 0
+    },
+    {
+      "t_s": 4.004252152,
+      "phase": "warmup",
+      "rps": 1004,
+      "p50_us": 3081,
+      "p99_us": 29359,
+      "errors": 0
+    },
+    {
+      "t_s": 5.003799947,
+      "phase": "warmup",
+      "rps": 997,
+      "p50_us": 2077,
+      "p99_us": 9247,
+      "errors": 0
+    },
+    {
+      "t_s": 6.022733988,
+      "phase": "base",
+      "rps": 1000,
+      "p50_us": 3851,
+      "p99_us": 29983,
+      "errors": 0
+    },
+    {
+      "t_s": 7.024171896,
+      "phase": "base",
+      "rps": 996,
+      "p50_us": 2533,
+      "p99_us": 17039,
+      "errors": 0
+    },
+    {
+      "t_s": 8.022943332,
+      "phase": "base",
+      "rps": 1003,
+      "p50_us": 2283,
+      "p99_us": 13231,
+      "errors": 0
+    },
+    {
+      "t_s": 9.023229164,
+      "phase": "base",
+      "rps": 1001,
+      "p50_us": 2653,
+      "p99_us": 17615,
+      "errors": 0
+    },
+    {
+      "t_s": 10.022825239,
+      "phase": "base",
+      "rps": 998,
+      "p50_us": 2821,
+      "p99_us": 16031,
+      "errors": 0
+    },
+    {
+      "t_s": 11.022543737,
+      "phase": "base",
+      "rps": 999,
+      "p50_us": 4567,
+      "p99_us": 23855,
+      "errors": 0
+    },
+    {
+      "t_s": 12.023670127,
+      "phase": "base",
+      "rps": 1002,
+      "p50_us": 2565,
+      "p99_us": 28095,
+      "errors": 0
+    },
+    {
+      "t_s": 13.027174842,
+      "phase": "base",
+      "rps": 1001,
+      "p50_us": 2375,
+      "p99_us": 23439,
+      "errors": 0
+    },
+    {
+      "t_s": 14.022536229,
+      "phase": "base",
+      "rps": 997,
+      "p50_us": 2369,
+      "p99_us": 12095,
+      "errors": 0
+    },
+    {
+      "t_s": 15.024626771,
+      "phase": "base",
+      "rps": 1001,
+      "p50_us": 2223,
+      "p99_us": 9807,
+      "errors": 0
+    },
+    {
+      "t_s": 16.022732951,
+      "phase": "base",
+      "rps": 1001,
+      "p50_us": 2613,
+      "p99_us": 16263,
+      "errors": 0
+    },
+    {
+      "t_s": 17.022914419,
+      "phase": "base",
+      "rps": 998,
+      "p50_us": 2793,
+      "p99_us": 14375,
+      "errors": 0
+    },
+    {
+      "t_s": 18.023292471,
+      "phase": "base",
+      "rps": 1003,
+      "p50_us": 2841,
+      "p99_us": 23567,
+      "errors": 0
+    },
+    {
+      "t_s": 19.022549417,
+      "phase": "base",
+      "rps": 1000,
+      "p50_us": 1987,
+      "p99_us": 10903,
+      "errors": 0
+    },
+    {
+      "t_s": 20.024405842,
+      "phase": "base",
+      "rps": 999,
+      "p50_us": 2167,
+      "p99_us": 11343,
+      "errors": 0
+    },
+    {
+      "t_s": 21.024858575,
+      "phase": "base",
+      "rps": 999,
+      "p50_us": 2839,
+      "p99_us": 12495,
+      "errors": 0
+    },
+    {
+      "t_s": 22.022616286,
+      "phase": "base",
+      "rps": 998,
+      "p50_us": 2839,
+      "p99_us": 13015,
+      "errors": 0
+    },
+    {
+      "t_s": 23.022569737,
+      "phase": "base",
+      "rps": 1002,
+      "p50_us": 2463,
+      "p99_us": 15367,
+      "errors": 0
+    },
+    {
+      "t_s": 24.023219174,
+      "phase": "base",
+      "rps": 1002,
+      "p50_us": 1982,
+      "p99_us": 10007,
+      "errors": 0
+    },
+    {
+      "t_s": 25.023563464,
+      "phase": "base",
+      "rps": 1000,
+      "p50_us": 2325,
+      "p99_us": 10759,
+      "errors": 0
+    },
+    {
+      "t_s": 26.022726667,
+      "phase": "base",
+      "rps": 999,
+      "p50_us": 3353,
+      "p99_us": 17839,
+      "errors": 0
+    },
+    {
+      "t_s": 27.023038726,
+      "phase": "base",
+      "rps": 1000,
+      "p50_us": 2239,
+      "p99_us": 12895,
+      "errors": 0
+    },
+    {
+      "t_s": 28.022681349,
+      "phase": "base",
+      "rps": 1001,
+      "p50_us": 2403,
+      "p99_us": 10823,
+      "errors": 0
+    },
+    {
+      "t_s": 29.022573843,
+      "phase": "base",
+      "rps": 996,
+      "p50_us": 3997,
+      "p99_us": 34239,
+      "errors": 0
+    },
+    {
+      "t_s": 30.023008925,
+      "phase": "base",
+      "rps": 1003,
+      "p50_us": 3007,
+      "p99_us": 17855,
+      "errors": 0
+    },
+    {
+      "t_s": 31.024166006,
+      "phase": "base",
+      "rps": 1000,
+      "p50_us": 2042,
+      "p99_us": 12239,
+      "errors": 0
+    },
+    {
+      "t_s": 32.023237607,
+      "phase": "base",
+      "rps": 999,
+      "p50_us": 2147,
+      "p99_us": 12743,
+      "errors": 0
+    },
+    {
+      "t_s": 33.024592896,
+      "phase": "base",
+      "rps": 1001,
+      "p50_us": 2289,
+      "p99_us": 13879,
+      "errors": 0
+    },
+    {
+      "t_s": 34.023237146,
+      "phase": "base",
+      "rps": 999,
+      "p50_us": 2871,
+      "p99_us": 17215,
+      "errors": 0
+    },
+    {
+      "t_s": 35.022964436,
+      "phase": "base",
+      "rps": 1001,
+      "p50_us": 1961,
+      "p99_us": 11951,
+      "errors": 0
+    },
+    {
+      "t_s": 36.048748753,
+      "phase": "spike",
+      "rps": 8564,
+      "p50_us": 90751,
+      "p99_us": 242175,
+      "errors": 0
+    },
+    {
+      "t_s": 37.052887237,
+      "phase": "spike",
+      "rps": 10657,
+      "p50_us": 23519,
+      "p99_us": 91199,
+      "errors": 0
+    },
+    {
+      "t_s": 38.046339198,
+      "phase": "spike",
+      "rps": 8764,
+      "p50_us": 99583,
+      "p99_us": 162175,
+      "errors": 0
+    },
+    {
+      "t_s": 39.057237273,
+      "phase": "spike",
+      "rps": 7909,
+      "p50_us": 156031,
+      "p99_us": 231039,
+      "errors": 0
+    },
+    {
+      "t_s": 40.046168148,
+      "phase": "spike",
+      "rps": 8306,
+      "p50_us": 29711,
+      "p99_us": 235391,
+      "errors": 0
+    },
+    {
+      "t_s": 41.049831286,
+      "phase": "spike",
+      "rps": 4402,
+      "p50_us": 288255,
+      "p99_us": 628223,
+      "errors": 0
+    },
+    {
+      "t_s": 42.046076791,
+      "phase": "spike",
+      "rps": 8436,
+      "p50_us": 115263,
+      "p99_us": 315903,
+      "errors": 0
+    },
+    {
+      "t_s": 43.058770725,
+      "phase": "spike",
+      "rps": 10460,
+      "p50_us": 70847,
+      "p99_us": 144511,
+      "errors": 0
+    },
+    {
+      "t_s": 44.046539682,
+      "phase": "spike",
+      "rps": 9902,
+      "p50_us": 14527,
+      "p99_us": 71295,
+      "errors": 0
+    },
+    {
+      "t_s": 45.046699746,
+      "phase": "spike",
+      "rps": 10063,
+      "p50_us": 20271,
+      "p99_us": 72511,
+      "errors": 0
+    },
+    {
+      "t_s": 46.047015214,
+      "phase": "spike",
+      "rps": 10210,
+      "p50_us": 26031,
+      "p99_us": 90111,
+      "errors": 0
+    },
+    {
+      "t_s": 47.045902963,
+      "phase": "spike",
+      "rps": 9943,
+      "p50_us": 58879,
+      "p99_us": 138879,
+      "errors": 0
+    },
+    {
+      "t_s": 48.046671363,
+      "phase": "spike",
+      "rps": 4822,
+      "p50_us": 84415,
+      "p99_us": 547327,
+      "errors": 0
+    },
+    {
+      "t_s": 49.046291338,
+      "phase": "spike",
+      "rps": 7957,
+      "p50_us": 156799,
+      "p99_us": 358911,
+      "errors": 0
+    },
+    {
+      "t_s": 50.046258442,
+      "phase": "spike",
+      "rps": 7347,
+      "p50_us": 171775,
+      "p99_us": 276223,
+      "errors": 0
+    },
+    {
+      "t_s": 51.04771014,
+      "phase": "spike",
+      "rps": 10298,
+      "p50_us": 86527,
+      "p99_us": 169983,
+      "errors": 0
+    },
+    {
+      "t_s": 52.057239509,
+      "phase": "spike",
+      "rps": 10022,
+      "p50_us": 68927,
+      "p99_us": 129791,
+      "errors": 0
+    },
+    {
+      "t_s": 53.04587643,
+      "phase": "spike",
+      "rps": 8465,
+      "p50_us": 129087,
+      "p99_us": 238847,
+      "errors": 0
+    },
+    {
+      "t_s": 54.04567359,
+      "phase": "spike",
+      "rps": 10677,
+      "p50_us": 15071,
+      "p99_us": 91647,
+      "errors": 0
+    },
+    {
+      "t_s": 55.05356785,
+      "phase": "spike",
+      "rps": 9650,
+      "p50_us": 69567,
+      "p99_us": 136191,
+      "errors": 0
+    },
+    {
+      "t_s": 56.065424245,
+      "phase": "spike",
+      "rps": 9567,
+      "p50_us": 88959,
+      "p99_us": 178175,
+      "errors": 0
+    },
+    {
+      "t_s": 57.048281045,
+      "phase": "spike",
+      "rps": 4196,
+      "p50_us": 121471,
+      "p99_us": 556031,
+      "errors": 0
+    },
+    {
+      "t_s": 58.047266641,
+      "phase": "spike",
+      "rps": 5526,
+      "p50_us": 261759,
+      "p99_us": 477951,
+      "errors": 0
+    },
+    {
+      "t_s": 59.056308608,
+      "phase": "spike",
+      "rps": 9641,
+      "p50_us": 120511,
+      "p99_us": 214015,
+      "errors": 0
+    },
+    {
+      "t_s": 60.045823229,
+      "phase": "spike",
+      "rps": 10067,
+      "p50_us": 19359,
+      "p99_us": 79039,
+      "errors": 0
+    },
+    {
+      "t_s": 61.046393657,
+      "phase": "spike",
+      "rps": 8552,
+      "p50_us": 113343,
+      "p99_us": 187391,
+      "errors": 0
+    },
+    {
+      "t_s": 62.045809139,
+      "phase": "spike",
+      "rps": 9515,
+      "p50_us": 104703,
+      "p99_us": 220415,
+      "errors": 0
+    },
+    {
+      "t_s": 63.049681483,
+      "phase": "spike",
+      "rps": 9676,
+      "p50_us": 81343,
+      "p99_us": 157823,
+      "errors": 0
+    },
+    {
+      "t_s": 64.064748458,
+      "phase": "spike",
+      "rps": 10528,
+      "p50_us": 35263,
+      "p99_us": 110143,
+      "errors": 0
+    },
+    {
+      "t_s": 65.047145506,
+      "phase": "spike",
+      "rps": 9329,
+      "p50_us": 61247,
+      "p99_us": 136831,
+      "errors": 0
+    },
+    {
+      "t_s": 66.211348838,
+      "phase": "recover",
+      "rps": 979,
+      "p50_us": 6427,
+      "p99_us": 42911,
+      "errors": 0
+    },
+    {
+      "t_s": 67.211306571,
+      "phase": "recover",
+      "rps": 1015,
+      "p50_us": 8155,
+      "p99_us": 44255,
+      "errors": 0
+    },
+    {
+      "t_s": 68.213842087,
+      "phase": "recover",
+      "rps": 1004,
+      "p50_us": 7943,
+      "p99_us": 46207,
+      "errors": 0
+    },
+    {
+      "t_s": 69.214552756,
+      "phase": "recover",
+      "rps": 992,
+      "p50_us": 4531,
+      "p99_us": 30271,
+      "errors": 0
+    },
+    {
+      "t_s": 70.213244844,
+      "phase": "recover",
+      "rps": 1006,
+      "p50_us": 3063,
+      "p99_us": 28479,
+      "errors": 0
+    },
+    {
+      "t_s": 71.210954789,
+      "phase": "recover",
+      "rps": 1002,
+      "p50_us": 2201,
+      "p99_us": 12727,
+      "errors": 0
+    },
+    {
+      "t_s": 72.213154998,
+      "phase": "recover",
+      "rps": 984,
+      "p50_us": 3129,
+      "p99_us": 15911,
+      "errors": 0
+    },
+    {
+      "t_s": 73.210747654,
+      "phase": "recover",
+      "rps": 1017,
+      "p50_us": 2239,
+      "p99_us": 20207,
+      "errors": 0
+    },
+    {
+      "t_s": 74.211476533,
+      "phase": "recover",
+      "rps": 997,
+      "p50_us": 4435,
+      "p99_us": 35679,
+      "errors": 0
+    },
+    {
+      "t_s": 75.212488178,
+      "phase": "recover",
+      "rps": 1001,
+      "p50_us": 2891,
+      "p99_us": 12839,
+      "errors": 0
+    },
+    {
+      "t_s": 76.210483207,
+      "phase": "recover",
+      "rps": 1001,
+      "p50_us": 3371,
+      "p99_us": 18431,
+      "errors": 0
+    },
+    {
+      "t_s": 77.211512906,
+      "phase": "recover",
+      "rps": 1001,
+      "p50_us": 2143,
+      "p99_us": 10679,
+      "errors": 0
+    },
+    {
+      "t_s": 78.211126714,
+      "phase": "recover",
+      "rps": 999,
+      "p50_us": 2825,
+      "p99_us": 12863,
+      "errors": 0
+    },
+    {
+      "t_s": 79.211148731,
+      "phase": "recover",
+      "rps": 1002,
+      "p50_us": 2897,
+      "p99_us": 13431,
+      "errors": 0
+    },
+    {
+      "t_s": 80.210722672,
+      "phase": "recover",
+      "rps": 997,
+      "p50_us": 1972,
+      "p99_us": 7875,
+      "errors": 0
+    },
+    {
+      "t_s": 81.210734042,
+      "phase": "recover",
+      "rps": 1000,
+      "p50_us": 2665,
+      "p99_us": 10799,
+      "errors": 0
+    },
+    {
+      "t_s": 82.211382174,
+      "phase": "recover",
+      "rps": 1002,
+      "p50_us": 2795,
+      "p99_us": 16671,
+      "errors": 0
+    },
+    {
+      "t_s": 83.210554443,
+      "phase": "recover",
+      "rps": 997,
+      "p50_us": 3429,
+      "p99_us": 30383,
+      "errors": 0
+    },
+    {
+      "t_s": 84.211170968,
+      "phase": "recover",
+      "rps": 1004,
+      "p50_us": 2967,
+      "p99_us": 15463,
+      "errors": 0
+    },
+    {
+      "t_s": 85.211139473,
+      "phase": "recover",
+      "rps": 997,
+      "p50_us": 2797,
+      "p99_us": 14847,
+      "errors": 0
+    },
+    {
+      "t_s": 86.21047346,
+      "phase": "recover",
+      "rps": 999,
+      "p50_us": 3611,
+      "p99_us": 15407,
+      "errors": 0
+    },
+    {
+      "t_s": 87.210595982,
+      "phase": "recover",
+      "rps": 1000,
+      "p50_us": 2979,
+      "p99_us": 10991,
+      "errors": 0
+    },
+    {
+      "t_s": 88.212483363,
+      "phase": "recover",
+      "rps": 1004,
+      "p50_us": 2405,
+      "p99_us": 12375,
+      "errors": 0
+    },
+    {
+      "t_s": 89.211627752,
+      "phase": "recover",
+      "rps": 1000,
+      "p50_us": 2147,
+      "p99_us": 13215,
+      "errors": 0
+    },
+    {
+      "t_s": 90.211164699,
+      "phase": "recover",
+      "rps": 996,
+      "p50_us": 2081,
+      "p99_us": 11639,
+      "errors": 0
+    },
+    {
+      "t_s": 91.211487709,
+      "phase": "recover",
+      "rps": 1001,
+      "p50_us": 3149,
+      "p99_us": 23583,
+      "errors": 0
+    },
+    {
+      "t_s": 92.210652643,
+      "phase": "recover",
+      "rps": 1001,
+      "p50_us": 3049,
+      "p99_us": 25087,
+      "errors": 0
+    },
+    {
+      "t_s": 93.21116001,
+      "phase": "recover",
+      "rps": 999,
+      "p50_us": 2479,
+      "p99_us": 13103,
+      "errors": 0
+    },
+    {
+      "t_s": 94.210494158,
+      "phase": "recover",
+      "rps": 1000,
+      "p50_us": 2433,
+      "p99_us": 11183,
+      "errors": 0
+    },
+    {
+      "t_s": 95.211188681,
+      "phase": "recover",
+      "rps": 1002,
+      "p50_us": 2569,
+      "p99_us": 15359,
+      "errors": 0
+    }
+  ],
+  "rejections": {
+    "REJECT_REASON_MAX_ORDER_NOTIONAL": 996,
+    "REJECT_REASON_MAX_ORDER_QTY": 619,
+    "REJECT_REASON_PRICE_BAND": 1667
+  },
+  "options": {
+    "accounts": 10000,
+    "bad_order_pct": 1,
+    "conns_per_peer": 4,
+    "peers": [
+      "gateway:7070"
+    ],
+    "stream": true,
+    "workers": 256
+  },
+  "host": {
+    "cores": "8",
+    "cpu": "AMD Ryzen 5 3450U with Radeon Vega Mobile Gfx"
+  }
+}

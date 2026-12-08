@@ -1,0 +1,9 @@
+/bin/
+*.out
+*.test
+coverage.*
+.terraform/
+*.tfstate*
+deploy/k8s/overlays/aws/infra.env
+deploy/k8s/overlays/aws/secrets.env
+bench/results/tmp/
