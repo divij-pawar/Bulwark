@@ -147,6 +147,14 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	_ = json.NewEncoder(w).Encode(v)
 }
 
+// orEmpty makes empty lists encode as [] rather than null.
+func orEmpty[T any](s []T) []T {
+	if s == nil {
+		return []T{}
+	}
+	return s
+}
+
 func writeErr(w http.ResponseWriter, status int, msg string) {
 	writeJSON(w, status, map[string]string{"error": msg})
 }
@@ -251,7 +259,7 @@ func (a *API) getFills(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"fills": fills})
+	writeJSON(w, http.StatusOK, map[string]any{"fills": orEmpty(fills)})
 }
 
 func (a *API) postDeposit(w http.ResponseWriter, r *http.Request) {
@@ -328,7 +336,7 @@ func (a *API) getBreaches(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"breaches": b})
+	writeJSON(w, http.StatusOK, map[string]any{"breaches": orEmpty(b)})
 }
 
 func (a *API) getSagas(w http.ResponseWriter, r *http.Request) {
@@ -337,7 +345,7 @@ func (a *API) getSagas(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"sagas": s})
+	writeJSON(w, http.StatusOK, map[string]any{"sagas": orEmpty(s)})
 }
 
 // --- control endpoints ---------------------------------------------------------------
@@ -416,7 +424,7 @@ func (a *API) getAudit(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"entries": e})
+	writeJSON(w, http.StatusOK, map[string]any{"entries": orEmpty(e)})
 }
 
 // --- DLQ --------------------------------------------------------------------------------
@@ -427,7 +435,7 @@ func (a *API) getDLQ(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"entries": e})
+	writeJSON(w, http.StatusOK, map[string]any{"entries": orEmpty(e)})
 }
 
 // postRedrive re-publishes a dead-lettered record to its original topic,

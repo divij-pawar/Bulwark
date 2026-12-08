@@ -31,6 +31,7 @@ groups:
         labels: { severity: critical }
         annotations:
           summary: Global kill switch is rejecting orders
+          runbook: docs/runbook.md#global-kill-switch
 
       - alert: EngineConsumerLagHigh
         expr: sum(bulwark_consumer_lag_records{group="bulwark-engine"}) > 50000
@@ -46,6 +47,7 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: Fills take more than 2s (p99) to reach the read model
+          runbook: docs/runbook.md#slow-fill-persistence
 
       - alert: DeadLetteredRecords
         expr: increase(bulwark_engine_dlq_total[10m]) > 0
@@ -59,6 +61,7 @@ groups:
         labels: { severity: critical }
         annotations:
           summary: "{{ $value }} account(s) below maintenance margin"
+          runbook: docs/runbook.md#margin-calls-open
 
       - alert: DeleverageEscalated
         expr: increase(bulwark_engine_sagas_total{state="escalated"}[10m]) > 0
@@ -73,6 +76,7 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: Limit and kill-switch changes take over 1s to reach gateways
+          runbook: docs/runbook.md#slow-control-propagation
 
       - alert: OutboxRelaySlow
         expr: histogram_quantile(0.99, sum by (le) (rate(bulwark_admin_outbox_relay_seconds_bucket[5m]))) > 2
@@ -80,6 +84,7 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: Admin changes are slow to publish
+          runbook: docs/runbook.md#slow-outbox-relay
 
       - alert: ServiceDown
         expr: up == 0
@@ -87,3 +92,4 @@ groups:
         labels: { severity: critical }
         annotations:
           summary: "{{ $labels.job }} {{ $labels.instance }} is not being scraped"
+          runbook: docs/runbook.md#service-down
