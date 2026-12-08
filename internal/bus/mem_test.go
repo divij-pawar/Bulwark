@@ -9,7 +9,6 @@ import (
 )
 
 type recordingHandler struct {
-	mu       sync.Mutex
 	name     string
 	owned    map[int32]bool
 	seen     map[string]int

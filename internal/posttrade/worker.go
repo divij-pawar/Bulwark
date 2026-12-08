@@ -682,7 +682,7 @@ func (w *Worker) escalate(a *ledger.Account, sg *saga, why string, now time.Time
 func (w *Worker) snapshots(ctx context.Context, now time.Time, full bool) {
 	var snaps []*pb.AccountSnapshot
 	w.book.Each(func(a *ledger.Account) {
-		if !w.snapDirty[a.ID] && !(full && hasPositions(a)) {
+		if !w.snapDirty[a.ID] && (!full || !hasPositions(a)) {
 			return
 		}
 		v, v95, v99 := w.value(a)

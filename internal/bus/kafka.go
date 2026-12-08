@@ -431,8 +431,11 @@ func (k *Kafka) Partitions(ctx context.Context, topic string) (int32, error) {
 		return 0, err
 	}
 	d, ok := td[topic]
-	if !ok || d.Err != nil {
-		return 0, fmt.Errorf("topic %s not found: %v", topic, d.Err)
+	if !ok {
+		return 0, fmt.Errorf("topic %s not found", topic)
+	}
+	if d.Err != nil {
+		return 0, fmt.Errorf("topic %s: %w", topic, d.Err)
 	}
 	return int32(len(d.Partitions)), nil
 }

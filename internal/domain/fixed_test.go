@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"errors"
 	"math"
 	"math/rand/v2"
 	"testing"
@@ -63,7 +64,7 @@ func TestMulDiv(t *testing.T) {
 
 func TestMulOverflowSaturates(t *testing.T) {
 	big := FromInt(10_000_000_000)
-	if _, err := MulChecked(big, big); err != ErrOverflow {
+	if _, err := MulChecked(big, big); !errors.Is(err, ErrOverflow) {
 		t.Fatalf("expected overflow, got %v", err)
 	}
 	if Mul(big, big) != math.MaxInt64 {

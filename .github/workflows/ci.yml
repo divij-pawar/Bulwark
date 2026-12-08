@@ -32,8 +32,8 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-go@v5
         with: { go-version-file: go.mod }
-      - uses: golangci/golangci-lint-action@v6
-        with: { version: v1.62.2 }
+      - uses: golangci/golangci-lint-action@v9
+        with: { version: v2.15.0 }
       - uses: bufbuild/buf-action@v1
         with:
           lint: true

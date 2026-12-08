@@ -2,9 +2,14 @@ package pgstore
 
 import (
 	"context"
+	"fmt"
+	"net/url"
 	"os"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 
 	"github.com/bulwark-rms/bulwark/internal/domain"
 	"github.com/bulwark-rms/bulwark/internal/ledger"
@@ -19,6 +24,7 @@ func TestCommitAndLoadRoundTrip(t *testing.T) {
 		t.Skip("BULWARK_TEST_POSTGRES_DSN not set")
 	}
 	ctx := context.Background()
+	dsn = scratchDatabase(t, ctx, dsn)
 	reg, _ := domain.NewRegistry([]domain.Instrument{
 		{Symbol: "BTC-PERP", Kind: domain.Perp, InitialMarginRate: domain.MustParse("0.1"), MaintMarginRate: domain.MustParse("0.05")},
 		{Symbol: "ETH-PERP", Kind: domain.Perp, InitialMarginRate: domain.MustParse("0.1"), MaintMarginRate: domain.MustParse("0.05")},
@@ -66,4 +72,46 @@ func TestCommitAndLoadRoundTrip(t *testing.T) {
 	if err := s.DeleteOutbox(ctx, []int64{b.Outbox[0].ID}); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// scratchDatabase creates a throwaway database next to the one in dsn and
+// drops it when the test ends, so the test never writes into a database that
+// a running system (and its replay verification) depends on.
+func scratchDatabase(t *testing.T, ctx context.Context, dsn string) string {
+	t.Helper()
+	cfg, err := pgx.ParseConfig(dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	admin, err := pgx.ConnectConfig(ctx, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	name := fmt.Sprintf("bulwark_test_%d", time.Now().UnixNano())
+	if _, err := admin.Exec(ctx, "CREATE DATABASE "+name); err != nil {
+		admin.Close(ctx)
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		defer admin.Close(ctx)
+		if _, err := admin.Exec(ctx, "DROP DATABASE IF EXISTS "+name+" WITH (FORCE)"); err != nil {
+			t.Errorf("drop %s: %v", name, err)
+		}
+	})
+	return withDatabase(t, dsn, name)
+}
+
+// withDatabase returns dsn pointing at database name, for both URL and
+// keyword/value connection strings.
+func withDatabase(t *testing.T, dsn, name string) string {
+	t.Helper()
+	if strings.HasPrefix(dsn, "postgres://") || strings.HasPrefix(dsn, "postgresql://") {
+		u, err := url.Parse(dsn)
+		if err != nil {
+			t.Fatal(err)
+		}
+		u.Path = "/" + name
+		return u.String()
+	}
+	return dsn + " dbname=" + name
 }

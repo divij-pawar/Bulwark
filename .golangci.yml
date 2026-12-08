@@ -1,23 +1,26 @@
+version: "2"
 run:
   timeout: 5m
 linters:
   enable:
-    - errcheck
-    - govet
-    - staticcheck
-    - unused
-    - ineffassign
-    - gosimple
     - bodyclose
     - errorlint
     - misspell
-    - gofmt
     - revive
-linters-settings:
-  revive:
-    rules:
-      - name: exported
-        disabled: true
-issues:
-  exclude-dirs:
-    - gen
+  settings:
+    revive:
+      rules:
+        - name: exported
+          disabled: true
+  exclusions:
+    # Unchecked Close/Flush/print errors, as golangci-lint v1 excluded by default.
+    presets:
+      - std-error-handling
+    paths:
+      - gen
+formatters:
+  enable:
+    - gofmt
+  exclusions:
+    paths:
+      - gen
