@@ -89,6 +89,57 @@ Usually transient: the saga should resolve it within seconds. If it persists:
 2. Check for a saga per account in `GET /v1/sagas`. An open breach with no saga means the account
    is already killed.
 
+## Global kill switch
+
+**Alert:** `GlobalKillSwitchEngaged`: the global kill switch is rejecting every order.
+
+This is expected while an operator has deliberately halted trading. If nobody meant to:
+
+1. `GET /v1/audit` shows who turned it on, when, and the reason they gave.
+2. Confirm the cause is resolved, then release it:
+   `curl -XPUT -H 'X-API-Key: …' admin/v1/kill-switch -d '{"scope":"global","enabled":false,"reason":"…"}'`
+3. The *Decisions / s* panel should show accepts again within a second.
+
+## Slow fill persistence
+
+**Alert:** `EngineFillToPersistSlow`: fills take more than 2 s (p99) to reach the Postgres read model.
+
+The engine's in-memory risk view is still current if consumer lag is low; what is late is the queryable
+read model (`/v1/accounts`, fills, breach history).
+
+1. Check the *Commit duration / batch size* panel. Growing commit time means Postgres is slow
+   (CPU, disk, locks); check its own metrics and slow-query log.
+2. If consumer lag is also rising, follow [Engine lag](#engine-lag).
+3. Commits are retried, never skipped, so slow persistence delays the read model but loses nothing.
+
+## Slow control propagation
+
+**Alert:** `ControlPropagationSlow`: limit and kill-switch changes take over 1 s (p99) to reach gateways.
+
+1. Check [Slow outbox relay](#slow-outbox-relay) first: if the admin relay is slow, everything after it is too.
+2. Otherwise check Kafka health and the gateways' consumption of `risk.control` (*Consumer lag by
+   partition*, and produce/consume errors).
+3. A gateway that is CPU-starved applies control records late; see [Gateway latency](#gateway-latency).
+
+## Slow outbox relay
+
+**Alert:** `OutboxRelaySlow`: admin changes take over 2 s (p99) from commit to Kafka.
+
+1. Check the admin service logs for relay errors (Kafka produce failures, Postgres errors).
+2. A growing number of unpublished `outbox` rows means the relay is stuck. Restarting the admin
+   service is safe: rows are claimed with `FOR UPDATE SKIP LOCKED` and republished; consumers
+   tolerate duplicates.
+
+## Service down
+
+**Alert:** `ServiceDown`: Prometheus cannot scrape a service.
+
+1. Check the pod or container (`kubectl -n bulwark get pods`, or `docker compose ps`) and its logs.
+2. Every service exposes `/healthz` (process up) and `/readyz` (ready for traffic). A gateway or engine
+   that is up but not ready is still rebuilding state from the log; wait for it.
+3. A gateway that stays down leaves its accounts unable to trade; an engine that stays down shows up
+   as [Engine lag](#engine-lag).
+
 ## Rebuild the read model
 
 The read model is derived from `account.events` and can be rebuilt at any time:

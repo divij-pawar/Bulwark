@@ -1,6 +1,6 @@
 # Bulwark
 
-**Real-time risk management for crypto trading: a synchronous pre-trade gateway and a streaming,
+**Real-time risk management for crypto trading: a microsecond pre-trade gateway and a streaming,
 event-sourced post-trade engine.**
 
 ![Go](https://img.shields.io/badge/Go-1.26-00ADD8?logo=go&logoColor=white)
@@ -12,80 +12,114 @@ event-sourced post-trade engine.**
 ![Terraform](https://img.shields.io/badge/Terraform-AWS-7B42BC?logo=terraform&logoColor=white)
 ![Prometheus](https://img.shields.io/badge/Prometheus-Grafana-E6522C?logo=prometheus&logoColor=white)
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/divij-pawar/bulwark)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/divij-pawar/Bulwark?quickstart=1)
 
-<!-- RESULTS:START -->
-### Results at a glance
+## Overview
 
-Measured on one 8-thread laptop (Ryzen 5 3450U, clocked around 1.4 GHz under load) running *everything*:
-3 Kafka brokers, Postgres, Redis, the monitoring stack, every service and the load generator.
-Every number links back to a raw result file through [docs/benchmarks.md](docs/benchmarks.md);
-`make bench-report` regenerates them.
+Bulwark is the risk layer of a crypto trading platform, built as a distributed system in Go:
 
-- Rebuilt **10,000 accounts and 396k fills** from the event log after killing an engine replica and a
-  Kafka broker under load: **0 mismatches** against Postgres, **0 of 69,540 probes lost**.
-- Sustained **3,000 orders/s** end to end (**1.37M events/min** across services) with **0 errors** and
-  a **10 µs p50** pre-trade decision. The in-process pipeline does **366k decisions/s** on 8 threads.
-- Engine failover after `SIGKILL`: **10.7 s** (bounded by the consumer session timeout, down from 45 s).
-  Broker loss: **11.1 s**. The order path kept a 25 ms p99 with 0 errors during both.
-- Kill switch enforced cluster-wide **107 ms** after the API call, limit changes in **51 ms**. A 5.5%
-  crash on a 15x position was deleveraged and the account reactivated in **768 ms**.
-- One engine replica drains **17.3k events/s** into Postgres (positions, fills and checkpoints in one
-  transaction). In a **simulation** fed that capacity, lag-based autoscaling used **58–63% fewer
-  replica-hours** than static peak provisioning.
+- **Pre-trade gateway (gRPC).** Checks every order against limits, margin and kill switches entirely
+  from in-memory state, with no network calls on the decision path: a **10 µs** median decision.
+- **Post-trade engine (Kafka streams).** Maintains positions, P&L, margin and value-at-risk per
+  account, and runs an **auto-deleverage saga** when an account falls below maintenance margin.
+- **Event-sourced and exactly-once.** Every balance change is an event on Kafka. Postgres and Redis
+  are rebuildable read models, committed atomically with the consumer checkpoint. After killing
+  engine replicas and Kafka brokers under load, a full replay found **zero mismatches**.
+- **Production tooling.** Kubernetes with KEDA lag-based autoscaling, Terraform for AWS, CI with
+  end-to-end and chaos verification, Prometheus alerts with runbooks, Grafana and Jaeger tracing.
 
-| Metric | Design target | Measured | How |
-|---|---|---|---|
-| Pre-trade pipeline, under full load | p99 < 50 µs | p50 10 µs, p99 317 µs ✗ | gateway histogram, 3k orders/s |
-| Pre-trade decisions, in-process | n/a | 366k/s (8 threads) | `BenchmarkCheckOrder` |
-| Order round trip over gRPC streams | p99 < 2 ms | 1k/s: p50 2.5 ms, p99 18.5 ms ✗ · 3k/s: p50 8 ms, p99 163 ms ✗ | open-loop `loadgen` |
-| Peak accepted rate (10x spike) | n/a | 8,776 orders/s, recovered in 4 s | `loadgen -scenario spike` |
-| Engine throughput per replica | ≥ 100k fills/s | 17.3k events/s ✗ | durable backlog drain |
-| Kill-switch propagation | < 100 ms | 107 ms ✗ · limits 51 ms ✓ | `bulwark e2e` |
-| Lost or double-counted fills after failures | 0 | 0 ✓ | `bulwark replay` after `bulwark chaos` |
-| Engine failover (SIGKILL) | < 15 s | 10.7 s ✓ | per-partition probes |
-| Autoscaling savings (simulated) | n/a | 58–63% | `bulwark costsim` |
+**Contents:** [Results](#results) · [Try it](#try-it) · [Architecture](#architecture) ·
+[What it checks](#what-it-checks) · [Engineering highlights](#engineering-highlights) ·
+[Performance](#performance) · [Testing](#testing-and-verification) · [Deployment](#deployment) ·
+[Operations](#operations) · [APIs](#apis) · [Repository layout](#repository-layout) ·
+[Further reading](#further-reading)
 
-The latency and throughput targets were set for dedicated hardware. On this shared, thermally
-throttled laptop (load average 20–40 during runs) they were missed, and the table says so instead of
-quoting the targets. Rerun `make bench-report` on a real machine to see how far they move. Correctness
-results (zero mismatches, zero lost probes) do not depend on hardware.
+## Results
+
+Measured with the entire system (3 Kafka brokers, Postgres, Redis, monitoring, every service and the
+load generator) running on a single 4-core laptop. Method and raw data under [Performance](#performance).
+
+- **Correct under failure.** Killed an engine replica and a Kafka broker under load, then rebuilt
+  10,000 accounts and 396k fills from the event log: **0 mismatches** against Postgres and
+  **0 of 69,540** health probes lost.
+- **Fast decisions.** **3,000 orders/s** sustained end to end (**1.37M events/min** across all
+  services) with **0 errors**. A pre-trade decision takes **10 µs** (median), and the decision
+  pipeline alone handles **366k orders/s** on 8 threads.
+- **Quick recovery.** A crashed engine's work moves to another replica in **10.7 s** (down from 45 s
+  after tuning), and a lost Kafka broker costs **11.1 s**. Order checks are unaffected throughout:
+  0 errors and a p99 below 26 ms.
+- **Fast controls.** A kill switch takes effect across the cluster in **107 ms**, and a limit change in
+  **51 ms**. A 5.5% price crash against a 15x-leveraged account is detected, the position reduced and
+  the account reactivated in **768 ms**.
+- **Cost-aware scaling.** One engine replica writes **17.3k events/s** to Postgres. A simulation using
+  that capacity shows lag-based autoscaling needing **58–63% fewer replica-hours** than provisioning
+  for peak (simulated, not real cloud spend).
 
 ![Grafana dashboard under load](docs/screenshots/grafana-dashboard.png)
-<!-- RESULTS:END -->
 
----
+## Try it
 
-## What it does
+**Requirements:** Go 1.26+ and `make`. The full stack also needs Docker with Compose and about 8 GB of
+free memory. `jq` is optional, for reading JSON output.
 
-**Pre-trade.** Every order goes through the gateway before it may trade. The gateway answers
-over gRPC from in-memory state (no network calls on the decision path), checking:
+### Option 1: one process, no Docker (about a minute)
 
-| Check | Rejects when |
-|---|---|
-| Kill switches | global, per-symbol or per-account switch is on |
-| Account mode | the account is reduce-only and the order would grow a position |
-| Rate limit | the account exceeds its orders/second (token bucket), or a cluster-wide cap |
-| Fat-finger | a limit price is more than N bps from the mark |
-| Size | quantity or notional exceeds the per-order maximum |
-| Spot short | a spot sell exceeds holdings net of resting sells |
-| Position limit | the worst-case position (current + all resting orders) exceeds its notional limit |
-| Exposure | gross or net notional across instruments would exceed its limit |
-| Margin | initial margin on worst-case positions would exceed equity |
+```bash
+make demo
+```
 
-Accepted orders reserve their exposure until the venue reports them closed. A retry with the same
-`client_order_id` returns the original decision instead of double-booking.
+This builds the binary and runs every service in one process with in-memory stand-ins for Kafka,
+Postgres and Redis. It funds 500 accounts, sends background orders, and prints the addresses and
+some commands to try. In a second terminal, run the end-to-end suite against it:
 
-**Post-trade.** The engine consumes fills and deposits from the event log, keeps positions,
-average prices and realized/unrealized P&L, and marks everything to market continuously. It computes
-gross/net exposure, initial and maintenance margin and a parametric 1-day VaR (95/99, EWMA covariance).
-Limit breaches open and clear as events. When an account falls below maintenance margin, an
-**auto-deleverage saga** moves it to reduce-only, sends reduce-only liquidation orders, re-checks,
-and kills the account as compensation if that fails.
+```bash
+make e2e
+```
 
-**Operations.** An admin API covers limits, kill switches, account modes, deposits, risk queries
-(top accounts by margin use), the audit log and dead-letter redrive. Every change goes through a
-transactional outbox and is audited.
+It runs 10 checks, including a real margin call: it opens a 15x-leveraged BTC position, crashes the
+price 5.5% through the simulator, and waits for the engine to deleverage and reactivate the account.
+Then inspect the result:
+
+```bash
+curl -s -H 'X-API-Key: dev-viewer-key' localhost:7090/v1/sagas | jq
+```
+
+```bash
+curl -s -H 'X-API-Key: dev-viewer-key' 'localhost:7090/v1/risk/top?n=5' | jq
+```
+
+The first shows each deleverage attempt and how it ended; the second ranks accounts by margin use,
+with live equity, exposure and VaR.
+
+### Option 2: the full stack with dashboards (about 5 minutes)
+
+Three Kafka brokers, Postgres, Redis, every service, Prometheus, Grafana and Jaeger, in Docker:
+
+```bash
+make up
+```
+
+```bash
+make seed
+```
+
+```bash
+make loadtest
+```
+
+`make seed` funds 10,000 accounts. `make loadtest` sends 2,000 orders/s for 60 seconds (set `RPS=` to
+change it). While it runs, open Grafana at <http://localhost:3000> (no login). Prometheus is at
+<http://localhost:9090> and traces are in Jaeger at <http://localhost:16686>. To run the end-to-end
+suite, including a real margin call, use `make e2e`. Stop everything and delete its data with
+`make down`.
+
+### Option 3: in the browser
+
+Click **Open in GitHub Codespaces** above and choose a 4-core machine. Once the container has built (a
+few minutes the first time), run the Option 2 commands in its terminal and open port 3000 from the
+**Ports** tab.
+
+Run `make help` to see every command.
 
 ## Architecture
 
@@ -103,131 +137,152 @@ flowchart LR
     E -- "outbox → breaches, sagas,<br/>liquidation orders" --> K[(Kafka)]
 ```
 
-`account.events` is the source of truth. Postgres and Redis are read models that can be dropped and
-rebuilt from it, and `bulwark replay` proves they match. More in [docs/architecture.md](docs/architecture.md).
+1. A client sends an order to the **gateway**, which accepts or rejects it from memory.
+2. Accepted orders go to the **venue** (here, a simulator that generates prices and fills).
+3. Fills come back on `account.events`, the single source of truth for every balance change. The
+   gateway uses them to stay current; the **engine** uses them to compute risk and act on it.
+4. Operators change limits and kill switches through the **admin API**, and every gateway and engine
+   applies the change within about 100 ms.
+
+Postgres and Redis are read models that can be dropped and rebuilt from the event log, and
+`bulwark replay` proves they match it. Sequence diagrams, topics and failure behaviour are in
+[docs/architecture.md](docs/architecture.md).
+
+## What it checks
+
+**Pre-trade.** The gateway runs these checks on every order, in this order, using only in-memory state:
+
+| Check | Rejects when |
+|---|---|
+| Kill switches | the global or per-symbol switch is on, or the account has been killed |
+| Account mode | the account is reduce-only and the order would grow a position |
+| Rate limit | the account exceeds its orders/second (token bucket), or a cluster-wide cap |
+| Fat-finger | a limit price is more than N basis points from the market price |
+| Size | quantity or notional exceeds the per-order maximum |
+| Spot short | a spot sell exceeds holdings net of resting sells |
+| Position limit | the worst-case position (current plus all resting orders) exceeds its limit |
+| Exposure | gross or net notional across instruments would exceed its limit |
+| Margin | initial margin on worst-case positions would exceed equity |
+
+Accepted orders reserve their exposure until the venue reports them closed. A retry with the same
+`client_order_id` returns the original decision instead of double-booking.
+
+**Post-trade.** The engine consumes fills and deposits from the event log, keeps positions, average
+prices and realized/unrealized P&L, and marks everything to market continuously. It computes gross and
+net exposure, initial and maintenance margin, and a parametric 1-day value-at-risk (95% and 99%, EWMA
+covariance). Limit breaches open and clear as events. When an account falls below maintenance margin,
+an **auto-deleverage saga** moves it to reduce-only, sends liquidation orders, re-checks, and kills the
+account if that fails.
+
+**Operations.** An admin API covers limits, kill switches, account modes, deposits, risk queries, the
+audit log and dead-letter redrive. Every change is audited and published through a transactional outbox.
 
 ## Engineering highlights
 
-- **Exactly-once effects over at-least-once delivery.** The engine commits its read model *and* its Kafka
-  checkpoint in one Postgres transaction and seeks to that checkpoint when it takes over a partition.
-  Kill an engine or a broker mid-load and the replay verifier still finds **zero** mismatches.
-- **Transactional outbox for every side effect.** Admin changes and engine side effects (breaches,
-  saga steps, liquidation orders) are published only after the state that caused them commits.
-- **Single writer per account, no distributed locks.** Accounts are sharded by rendezvous hashing
-  across gateway replicas (and 256 lock stripes within one) and by Kafka partition across engine workers.
-- **Fixed-point arithmetic** (`int64` × 1e8, 128-bit intermediates, overflow saturates and so fails safe).
-  No floats anywhere money is computed.
-- **A deleverage saga with deterministic IDs**, so a replay after a crash regenerates the same orders
-  rather than duplicates. It has a timeout and a compensating kill switch.
-- **Dead-letter queue and versioned envelopes.** Poison records do not stall a partition, and `buf
-  breaking` guards the wire format in CI.
-- **Leased cluster-wide rate limiting.** A Redis Lua token bucket on server time, leased in batches,
-  keeps Redis off the per-order path.
-- **Profiling-driven.** Event encoding moved off the decision path (it was 55% of it), GC pressure was
-  cut by lazy allocation, Postgres write amplification was removed, fills are bulk-loaded with `COPY`,
-  and commits are double-buffered.
+- **Exactly-once effects over at-least-once delivery.** The engine commits its read model *and* its
+  Kafka position in one Postgres transaction, and resumes from that position after a failover. Kill an
+  engine or a broker mid-load and the replay check still finds zero mismatches.
+- **Transactional outbox for every side effect.** Admin changes and engine actions (breaches, saga
+  steps, liquidation orders) are published only after the state that caused them is committed.
+- **One writer per account, no distributed locks.** Accounts are spread across gateway replicas by
+  rendezvous hashing (and across 256 lock stripes within one), and across engine workers by Kafka
+  partition.
+- **Fixed-point arithmetic.** Money is an `int64` scaled by 10⁸ with 128-bit intermediates; overflow
+  saturates, so a check fails safe instead of wrapping. No floating point wherever money is computed.
+- **Crash-safe deleveraging.** Saga and order IDs are derived from the triggering event, so a replay
+  after a crash regenerates the same orders rather than duplicates. Each step has a timeout and a
+  compensating action.
+- **Poison records cannot stall the system.** They go to a dead-letter queue with their error, and
+  `buf breaking` in CI guards the event schema against incompatible changes.
+- **Cluster-wide rate limiting off the hot path.** A Redis token bucket hands out tokens in leased
+  batches, so Redis is not called per order.
+- **Driven by profiling.** Moving event encoding off the decision path (it was 55% of it), lazy
+  allocation to cut GC pressure, writing only changed positions, bulk-loading fills with `COPY`, and
+  double-buffered commits.
 
-18 decisions with alternatives and trade-offs: [docs/design-decisions.md](docs/design-decisions.md).
+Eighteen design decisions, each with the alternatives considered and their costs, are in
+[docs/design-decisions.md](docs/design-decisions.md).
 
-## Quick start
+## Performance
 
-**No dependencies.** Every service in one process on in-memory adapters:
+All numbers come from one laptop, a Ryzen 5 3450U (4 cores / 8 threads, 13 GB RAM), running the whole
+system at once: 3 Kafka brokers, Postgres, Redis, the monitoring stack, every service and the load
+generator. Latency is measured open-loop from each order's intended send time, so stalls are not
+hidden (no coordinated omission). Each figure links to its raw result file through
+[docs/benchmarks.md](docs/benchmarks.md), and `make bench-report` reproduces the whole set on any machine.
 
-```bash
-make demo
-```
+| Metric | Result | How it was measured |
+|---|---|---|
+| Lost or double-counted fills after failures | **0** across 10,000 accounts, 396k fills | `bulwark replay` after `bulwark chaos` |
+| Pre-trade decision, under 3k orders/s | p50 **10 µs**, p99 317 µs | gateway pipeline histogram |
+| Pre-trade decisions, in-process | **366k/s** on 8 threads | `BenchmarkCheckOrder` |
+| Order round trip over gRPC streams | 1k/s: p50 2.5 ms, p99 18.5 ms · 3k/s: p50 8 ms, p99 163 ms | open-loop `loadgen` |
+| Peak accepted rate (10x spike) | **8,776 orders/s**; p99 back within 2x of baseline 4 s after the spike | `loadgen -scenario spike` |
+| Engine throughput per replica | **17.3k events/s**, durably committed to Postgres | backlog drain |
+| Control plane | kill switch **107 ms**, limit change **51 ms** | `bulwark e2e` |
+| Margin call to deleveraged and reactivated | **768 ms** | `bulwark e2e` |
+| Failover after SIGKILL | engine **10.7 s**, Kafka broker **11.1 s** | per-partition probes |
+| Autoscaling vs. static peak provisioning | **58–63%** fewer replica-hours (simulated) | `bulwark costsim` |
 
-**Full stack.** Three-broker KRaft Kafka, Postgres, Redis, every service, Prometheus, Grafana, Jaeger:
+Latency tails at 3k orders/s reflect a laptop shared by 14 containers. The decision itself stays in
+microseconds, and correctness results (zero mismatches, zero lost probes) do not depend on hardware.
 
-```bash
-make up
-```
+## Testing and verification
 
-```bash
-make seed
-```
+| Layer | What runs |
+|---|---|
+| Unit | fixed-point math, position and P&L math, every reject reason, reservations, rate limits, account ownership, VaR |
+| Property | multiplication against big-float math; equity against a cash-flow identity over random fill sequences |
+| Concurrency | `go test -race`; a consumer-group handoff never gives a partition two owners |
+| Engine | exactly-once across a worker restart, saga success and escalation paths, dead-lettering |
+| Integration | Postgres round trip (`COPY`, outbox IDs, duplicate-fill rejection) |
+| End to end | `bulwark e2e`: 10 checks against a live deployment, run in CI against both demo mode and the full stack |
+| Consistency | `bulwark replay`: rebuild every account from the event log and compare it with Postgres |
+| Chaos | `bulwark chaos`: per-partition probes measure processing gaps while replicas and brokers are killed |
+| Load | `bulwark loadgen`: open-loop (immune to coordinated omission), unary or streaming, steady, spike or soak |
 
-```bash
-make loadtest
-```
+## Deployment
 
-Grafana is at <http://localhost:3000> (no login), Prometheus at <http://localhost:9090>, Jaeger at <http://localhost:16686>.
+- **Kubernetes** ([deploy/k8s](deploy/k8s)): kustomize base with `local` and `aws` overlays. The gateway
+  is a StatefulSet, giving stable identities for account ownership. The engine is a Deployment
+  autoscaled by **KEDA on consumer lag**. Both have PodDisruptionBudgets, and readiness checks that
+  pass only once state has been rebuilt from the log.
+- **Terraform** ([deploy/terraform/aws](deploy/terraform/aws)): VPC, EKS, MSK, ElastiCache, RDS and ECR,
+  with `demo` and `standard` sizing profiles.
+- **Temporary AWS demo:** a `deploy-demo` workflow brings the stack up with an expiry time, and an hourly
+  `teardown-demo` workflow destroys it once it expires. About $0.45/hour; see [docs/cost.md](docs/cost.md).
+- **CI:** vet, race tests, golangci-lint, buf lint and breaking-change checks, a generated-code drift
+  check, the end-to-end suite on demo mode and on the full stack with replay verification, Terraform
+  validation and a kustomize render.
 
-**Watch a margin call get handled.** The e2e suite builds a 15x-leveraged position, crashes BTC 5.5%
-through the simulator and waits for the saga to deleverage and reactivate the account:
+## Operations
 
-```bash
-make e2e
-```
-
-Or by hand:
-
-```bash
-curl -s -XPOST localhost:7095/v1/shock -d '{"underlying":"BTC","pct":-15}'
-```
-
-```bash
-curl -s -H 'X-API-Key: dev-viewer-key' 'localhost:7090/v1/risk/top?n=5' | jq
-```
-
-```bash
-curl -s -H 'X-API-Key: dev-viewer-key' localhost:7090/v1/sagas | jq
-```
+A provisioned Grafana dashboard covers decisions and reject reasons, pipeline latency, control-plane
+propagation, engine throughput, fill-to-persist latency, consumer lag per partition, portfolio exposure,
+VaR and breaches. Each of the 12 Prometheus alert rules links to a section of the
+[runbook](docs/runbook.md). Traces follow an order from the gRPC call through Kafka (a W3C
+`traceparent` in every event) to Jaeger.
 
 ## APIs
 
 **gRPC** ([api/proto/bulwark/v1/gateway.proto](api/proto/bulwark/v1/gateway.proto)):
 `CheckOrder`, `CheckOrderBatch` and `StreamOrders` (bidirectional, one decision per order, in order).
 
-**Admin REST** (`X-API-Key`; viewer keys read, operator keys write):
+**Admin REST** (`X-API-Key` header; viewer keys can read, operator keys can also write):
 
-| Method | Path | |
+| Method | Path | Purpose |
 |---|---|---|
-| GET | `/v1/accounts/{id}` | read model + live risk snapshot |
+| GET | `/v1/accounts/{id}` | read model and live risk snapshot |
 | GET | `/v1/accounts/{id}/fills` | fill history |
-| POST | `/v1/accounts/{id}/deposits` | credit collateral (outbox, audited) |
-| PUT | `/v1/accounts/{id}/mode` | `active` / `reduce_only` / `killed` |
-| PUT | `/v1/limits/{account\|default}` | set limits |
+| POST | `/v1/accounts/{id}/deposits` | credit collateral (audited) |
+| PUT | `/v1/accounts/{id}/mode` | `active`, `reduce_only` or `killed` |
+| GET / PUT | `/v1/limits`, `/v1/limits/{account\|default}` | read or set limits |
 | PUT | `/v1/kill-switch` | global or per-symbol |
 | GET | `/v1/risk/top?n=` | accounts ranked by maintenance-margin use |
 | GET | `/v1/breaches`, `/v1/sagas`, `/v1/audit` | history |
 | GET / POST | `/v1/dlq`, `/v1/dlq/{id}/redrive` | dead letters |
+| GET | `/v1/instruments` | tradable instruments |
 | POST | `/v1/seed` | fund N accounts (demos and load tests) |
-
-## Testing and verification
-
-| Layer | What runs |
-|---|---|
-| Unit | fixed-point math, position/P&L math, every reject reason, reservations, rate limits, ownership balance and stability, VaR prior |
-| Property | `Mul` against big-float math; equity against the raw cash-flow identity over random fill sequences |
-| Concurrency | `go test -race`; consumer-group handoff never gives a partition two owners |
-| Engine | exactly-once across a worker restart, saga resolve and escalate paths, dead-lettering |
-| Integration | Postgres round trip (`COPY`, outbox IDs, duplicate-fill rejection) |
-| End to end | `bulwark e2e`: 10 checks against a live deployment, in CI on both demo mode and the compose stack |
-| Consistency | `bulwark replay`: rebuild every account from the log and diff it against Postgres |
-| Chaos | `bulwark chaos`: per-partition probes measure processing gaps while replicas and brokers are killed |
-| Load | `bulwark loadgen`: open-loop, coordinated-omission-safe, unary or streaming, steady / spike / soak |
-
-## Deployment
-
-- **Kubernetes** ([deploy/k8s](deploy/k8s)): kustomize base with `local` and `aws` overlays. The gateway
-  is a StatefulSet (stable identities for account ownership), and the engine is a Deployment autoscaled
-  by **KEDA on consumer lag**. Both have PodDisruptionBudgets and readiness gates that open only after
-  state has been rebuilt from the log.
-- **Terraform** ([deploy/terraform/aws](deploy/terraform/aws)): VPC, EKS, MSK, ElastiCache, RDS and ECR,
-  with `demo` and `standard` sizing profiles.
-- **Temporary AWS demo:** a `deploy-demo` workflow brings the stack up with an expiry time, and an hourly
-  `teardown-demo` workflow destroys it once expired. About $0.45/hour; see [docs/cost.md](docs/cost.md).
-- **CI:** vet, race tests, golangci-lint, buf lint and breaking-change checks, generated-code drift,
-  e2e on demo mode and on the full compose stack with replay verification, Terraform validate,
-  and kustomize render.
-
-## Operations
-
-A provisioned Grafana dashboard covers decisions and reject reasons, pipeline latency, control-plane
-propagation, engine throughput, fill-to-persist latency, consumer lag per partition, portfolio exposure,
-VaR and breaches. There are 12 alert rules, each linked to a [runbook](docs/runbook.md) section.
-Traces flow from the gRPC call through Kafka (W3C `traceparent` in every envelope) to Jaeger.
 
 ## Repository layout
 
@@ -237,9 +292,9 @@ cmd/bulwark              one binary: gateway | engine | admin | simulator | demo
 internal/domain          fixed-point type, instruments, limits
 internal/ledger          positions, P&L, valuation (shared by gateway and engine)
 internal/pretrade        gateway: pipeline, checks, shards, ownership, rate limiting, gRPC server
-internal/posttrade       engine: workers, risk evaluation, VaR, saga, apply function
-internal/bus             event-log port: Kafka (franz-go) and in-memory implementations
-internal/store           read-model port: Postgres (pgx, COPY) and in-memory; Redis snapshot cache
+internal/posttrade       engine: workers, risk evaluation, VaR, saga, event application
+internal/bus             event log: Kafka (franz-go) and in-memory implementations
+internal/store           read model: Postgres (pgx, COPY) and in-memory; Redis snapshot cache
 internal/admin           admin REST API and outbox relay
 internal/sim             venue simulator: correlated price process and matcher
 internal/{loadgen,e2e,replay,chaos,costsim}   verification tooling
@@ -247,3 +302,17 @@ deploy/                  Dockerfile, Kubernetes (kustomize + KEDA), Terraform (A
 monitoring/              Prometheus rules, Grafana dashboard (generated by scripts/gen-dashboard.py)
 docs/                    architecture, design decisions, benchmarks, runbook, cost
 ```
+
+## Further reading
+
+| Document | What's in it |
+|---|---|
+| [Architecture](docs/architecture.md) | components, Kafka topics, sequence diagrams, failure behaviour |
+| [Design decisions](docs/design-decisions.md) | 18 decisions with alternatives and trade-offs, profiling findings, known limitations |
+| [Benchmarks](docs/benchmarks.md) | every measurement, the method behind it, and the raw result files |
+| [Runbook](docs/runbook.md) | what to do for each alert |
+| [Cost](docs/cost.md) | running the AWS demo for a few dollars, and free alternatives |
+
+## License
+
+[MIT](LICENSE)
