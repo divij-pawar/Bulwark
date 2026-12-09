@@ -67,11 +67,16 @@ func NewRuntime(ctx context.Context, cfg config.Config, service string, b bus.Bu
 }
 
 // ensureTopics retries while brokers start up (common under docker compose).
+// It returns only once every topic is readable: right after creation, a broker
+// can still answer UNKNOWN_TOPIC_OR_PARTITION until leadership propagates.
 func ensureTopics(ctx context.Context, rt *Runtime) error {
+	specs := bus.Topics(rt.Cfg.Kafka.Partitions)
 	var err error
 	for attempt := range 30 {
-		if err = rt.Bus.EnsureTopics(ctx, bus.Topics(rt.Cfg.Kafka.Partitions)); err == nil {
-			return nil
+		if err = rt.Bus.EnsureTopics(ctx, specs); err == nil {
+			if err = topicsReadable(ctx, rt.Bus, specs); err == nil {
+				return nil
+			}
 		}
 		rt.Log.Warn("waiting for kafka", "attempt", attempt+1, "err", err)
 		select {
@@ -81,6 +86,19 @@ func ensureTopics(ctx context.Context, rt *Runtime) error {
 		}
 	}
 	return fmt.Errorf("ensure topics: %w", err)
+}
+
+func topicsReadable(ctx context.Context, b bus.Bus, specs []bus.TopicSpec) error {
+	for _, s := range specs {
+		ends, err := b.EndOffsets(ctx, s.Name)
+		if err != nil {
+			return fmt.Errorf("topic %s: %w", s.Name, err)
+		}
+		if int32(len(ends)) < s.Partitions {
+			return fmt.Errorf("topic %s: %d of %d partitions visible", s.Name, len(ends), s.Partitions)
+		}
+	}
+	return nil
 }
 
 // Close runs registered closers in reverse order.

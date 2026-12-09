@@ -445,6 +445,11 @@ func (k *Kafka) EndOffsets(ctx context.Context, topic string) (map[int32]int64, 
 	if err != nil {
 		return nil, err
 	}
+	// Per-partition failures (e.g. a just-created partition whose leader is
+	// not known yet) must not read as offset 0.
+	if err := lo.Error(); err != nil {
+		return nil, err
+	}
 	out := map[int32]int64{}
 	lo.Each(func(o kadm.ListedOffset) { out[o.Partition] = o.Offset })
 	return out, nil
