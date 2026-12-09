@@ -302,6 +302,7 @@ type Envelope struct {
 	// W3C traceparent of the producing span.
 	TraceParent string `protobuf:"bytes,7,opt,name=trace_parent,json=traceParent,proto3" json:"trace_parent,omitempty"`
 	// Types that are assignable to Payload:
+	//
 	//	*Envelope_OrderAccepted
 	//	*Envelope_Fill
 	//	*Envelope_OrderClosed
@@ -1040,6 +1041,7 @@ type ControlEvent struct {
 	Actor  string `protobuf:"bytes,1,opt,name=actor,proto3" json:"actor,omitempty"`
 	Reason string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
 	// Types that are assignable to Kind:
+	//
 	//	*ControlEvent_KillSwitch
 	//	*ControlEvent_AccountMode
 	//	*ControlEvent_Limits

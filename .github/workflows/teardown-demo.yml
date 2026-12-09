@@ -23,7 +23,23 @@ env:
   AWS_REGION: us-east-1
 
 jobs:
+  # Skip (rather than fail every hour) until the AWS demo has been set up.
+  configured:
+    runs-on: ubuntu-latest
+    outputs:
+      aws: ${{ steps.check.outputs.aws }}
+    steps:
+      - id: check
+        env:
+          ROLE: ${{ secrets.AWS_ROLE_ARN }}
+          BUCKET: ${{ secrets.TF_STATE_BUCKET }}
+        run: |
+          if [ -n "$ROLE" ] && [ -n "$BUCKET" ]; then echo "aws=true" >> "$GITHUB_OUTPUT"
+          else echo "AWS_ROLE_ARN / TF_STATE_BUCKET not set; nothing to tear down."; fi
+
   teardown:
+    needs: configured
+    if: needs.configured.outputs.aws == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

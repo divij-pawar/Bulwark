@@ -24,8 +24,16 @@ bench: ## Micro-benchmarks (pre-trade pipeline, position math, fixed-point)
 lint: ## golangci-lint
 	golangci-lint run ./...
 
-proto: ## Regenerate protobuf code (needs buf, protoc-gen-go, protoc-gen-go-grpc)
-	buf lint && buf generate
+# Generated code is formatted by the Go that built the plugins, so build them
+# with the go.mod version (as CI does) to keep gen/ byte-identical.
+PROTO_BIN := $(CURDIR)/.bin/proto
+PROTO_GO  := go$(shell go list -m -f '{{.GoVersion}}')
+
+proto: ## Regenerate protobuf code with the pinned generators
+	GOBIN=$(PROTO_BIN) GOTOOLCHAIN=$(PROTO_GO) go install github.com/bufbuild/buf/cmd/buf@v1.47.2
+	GOBIN=$(PROTO_BIN) GOTOOLCHAIN=$(PROTO_GO) go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.35.2
+	GOBIN=$(PROTO_BIN) GOTOOLCHAIN=$(PROTO_GO) go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.5.1
+	PATH=$(PROTO_BIN):$$PATH buf lint && PATH=$(PROTO_BIN):$$PATH buf generate
 
 dashboard: ## Regenerate the Grafana dashboard JSON
 	python3 scripts/gen-dashboard.py
