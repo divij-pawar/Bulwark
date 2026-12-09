@@ -119,6 +119,16 @@ Click **Open in GitHub Codespaces** above and choose a 4-core machine. Once the 
 few minutes the first time), run the Option 2 commands in its terminal and open port 3000 from the
 **Ports** tab.
 
+### Risk calculator
+
+With any of the options running, open <http://localhost:7090/ui> (in Codespaces, port 7090). Type a
+portfolio of collateral and positions, or pick a preset, to see its equity, leverage, margin and 1-day
+VaR. The shock sliders move each underlying, and the page shows how far prices can fall before a
+margin call. The page sends the portfolio to `POST /v1/whatif`, which values it with the same ledger
+and VaR code the engine uses. Nothing is traded or stored.
+
+![Risk calculator with an over-leveraged portfolio in a margin call](docs/screenshots/whatif-ui.png)
+
 Run `make help` to see every command.
 
 ## Architecture
@@ -282,6 +292,7 @@ VaR and breaches. Each of the 12 Prometheus alert rules links to a section of th
 | GET | `/v1/breaches`, `/v1/sagas`, `/v1/audit` | history |
 | GET / POST | `/v1/dlq`, `/v1/dlq/{id}/redrive` | dead letters |
 | GET | `/v1/instruments` | tradable instruments |
+| POST | `/v1/whatif` | risk of a hypothetical portfolio, with price shocks (no side effects) |
 | POST | `/v1/seed` | fund N accounts (demos and load tests) |
 
 ## Repository layout
@@ -295,7 +306,8 @@ internal/pretrade        gateway: pipeline, checks, shards, ownership, rate limi
 internal/posttrade       engine: workers, risk evaluation, VaR, saga, event application
 internal/bus             event log: Kafka (franz-go) and in-memory implementations
 internal/store           read model: Postgres (pgx, COPY) and in-memory; Redis snapshot cache
-internal/admin           admin REST API and outbox relay
+internal/admin           admin REST API, outbox relay and the risk calculator page (/ui)
+internal/whatif          what-if portfolio valuation on the engine's risk code
 internal/sim             venue simulator: correlated price process and matcher
 internal/{loadgen,e2e,replay,chaos,costsim}   verification tooling
 deploy/                  Dockerfile, Kubernetes (kustomize + KEDA), Terraform (AWS)

@@ -6,6 +6,7 @@ package admin
 import (
 	"context"
 	"crypto/subtle"
+	_ "embed"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -22,9 +23,14 @@ import (
 	"github.com/bulwark-rms/bulwark/internal/bus"
 	"github.com/bulwark-rms/bulwark/internal/domain"
 	"github.com/bulwark-rms/bulwark/internal/events"
+	"github.com/bulwark-rms/bulwark/internal/posttrade"
 	"github.com/bulwark-rms/bulwark/internal/store"
 	"github.com/bulwark-rms/bulwark/internal/store/cache"
+	"github.com/bulwark-rms/bulwark/internal/whatif"
 )
+
+//go:embed ui/index.html
+var uiPage []byte
 
 // Role gates write access.
 type Role int
@@ -47,9 +53,11 @@ type Options struct {
 	Cache    cache.Snapshots
 	Bus      bus.Bus
 	Registry *domain.Registry
-	Keys     []Key
-	Log      *slog.Logger
-	Debug    bool
+	// VaR prices hypothetical portfolios for POST /v1/whatif; nil disables it.
+	VaR   *posttrade.VaRModel
+	Keys  []Key
+	Log   *slog.Logger
+	Debug bool
 }
 
 // API serves the admin endpoints.
@@ -122,6 +130,14 @@ func (a *API) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/dlq/{id}/redrive", a.auth(Operator, a.postRedrive))
 	mux.HandleFunc("POST /v1/seed", a.auth(Operator, a.postSeed))
 	mux.HandleFunc("GET /v1/instruments", a.auth(Viewer, a.getInstruments))
+	if a.o.VaR != nil {
+		mux.HandleFunc("POST /v1/whatif", a.auth(Viewer, a.postWhatIf))
+	}
+	// The page holds no data; every call it makes carries the user's key.
+	mux.HandleFunc("GET /ui", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write(uiPage)
+	})
 	if a.o.Debug {
 		mux.HandleFunc("POST /v1/debug/poison", a.auth(Operator, a.postPoison))
 	}
@@ -511,15 +527,33 @@ func (a *API) postSeed(w http.ResponseWriter, r *http.Request) {
 func (a *API) getInstruments(w http.ResponseWriter, _ *http.Request) {
 	type inst struct {
 		Symbol        string       `json:"symbol"`
+		Underlying    string       `json:"underlying"`
 		Kind          string       `json:"kind"`
 		InitialMargin domain.Fixed `json:"initial_margin"`
 		MaintMargin   domain.Fixed `json:"maint_margin"`
+		RefPrice      domain.Fixed `json:"ref_price"`
 	}
 	var out []inst
 	for _, in := range a.o.Registry.All() {
-		out = append(out, inst{in.Symbol, in.Kind.String(), in.InitialMarginRate, in.MaintMarginRate})
+		out = append(out, inst{in.Symbol, in.Underlying, in.Kind.String(), in.InitialMarginRate, in.MaintMarginRate, in.RefPrice})
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+// postWhatIf values a hypothetical portfolio with the engine's risk code.
+// It reads nothing from and writes nothing to the system.
+func (a *API) postWhatIf(w http.ResponseWriter, r *http.Request) {
+	var req whatif.Request
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&req); err != nil {
+		writeErr(w, http.StatusBadRequest, `body must be {"collateral": "100000", "positions": [{"symbol": "BTC-PERP", "qty": "1"}]}`)
+		return
+	}
+	res, err := whatif.Evaluate(a.o.Registry, a.o.VaR, req)
+	if err != nil {
+		writeErr(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, res)
 }
 
 // --- outbox relay -----------------------------------------------------------------------

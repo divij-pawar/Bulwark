@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bulwark Risk Calculator</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #fff; --text: #16191d; --muted: #5f6873; --line: #e2e5ea;
+  --accent: #2557d6; --good: #1d7f4e; --warn: #b26a00; --bad: #c62f2f; --input: #fff;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1216; --panel: #171b21; --text: #e6e9ee; --muted: #9aa4b0; --line: #2a3039;
+    --accent: #6d95ff; --good: #4cc38a; --warn: #e5a443; --bad: #ff6b6b; --input: #11151a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
+header h1 { margin: 0; font-size: 17px; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+main { max-width: 1180px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
+h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 3px; }
+input, select, button { font: inherit; color: var(--text); }
+input, select { background: var(--input); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; width: 100%; min-width: 0; }
+input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+button { background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+.key { display: flex; gap: 8px; align-items: end; }
+.key input { width: 180px; font-family: var(--mono); }
+.stack > * + * { margin-top: 14px; }
+.presets { display: flex; gap: 6px; flex-wrap: wrap; }
+.presets button { font-size: 12.5px; }
+.pos { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)) 28px; gap: 6px; align-items: center; }
+.pos select { padding-right: 2px; }
+@media (max-width: 480px) {
+  main { padding: 12px; gap: 12px; }
+  section { padding: 10px; }
+  .pos { gap: 4px; }
+  .pos input, .pos select { padding: 6px 4px; font-size: 13px; }
+}
+.pos.head { font-size: 11.5px; color: var(--muted); }
+.pos input { font-family: var(--mono); text-align: right; }
+.pos button { padding: 4px 0; color: var(--muted); }
+.hint { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; }
+.card .k { font-size: 11.5px; color: var(--muted); }
+.card .v { font: 600 17px/1.3 var(--mono); margin-top: 2px; overflow-wrap: anywhere; }
+.card .s { font-size: 11.5px; color: var(--muted); font-family: var(--mono); }
+.util { margin-top: 12px; }
+.util .bar { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; margin-top: 4px; }
+.util .fill { height: 100%; width: 0; background: var(--good); transition: width .2s, background .2s; }
+.badge { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
+.ok { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+td { font-family: var(--mono); }
+.sliders { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px 16px; }
+.slider label { display: flex; justify-content: space-between; }
+.slider output { font-family: var(--mono); color: var(--text); }
+input[type=range] { padding: 0; border: 0; background: none; accent-color: var(--accent); }
+.distance { font-size: 13.5px; margin: 12px 0; }
+.distance b { font-family: var(--mono); }
+#error { display: none; border: 1px solid var(--bad); color: var(--bad); border-radius: 8px; padding: 8px 10px; grid-column: 1 / -1; }
+.scenario { font-size: 12px; color: var(--warn); margin-left: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Bulwark risk calculator</h1>
+    <p>What-if portfolio risk, computed by the engine's own valuation and VaR code. Nothing is traded or stored.</p>
+  </div>
+  <div class="key">
+    <div><label for="apikey">API key</label><input id="apikey" autocomplete="off" spellcheck="false"></div>
+  </div>
+</header>
+
+<main>
+  <div id="error" role="alert"></div>
+
+  <section class="stack" aria-labelledby="h-portfolio">
+    <h2 id="h-portfolio">Portfolio</h2>
+    <div class="presets" aria-label="Presets">
+      <button data-preset="balanced">Balanced long</button>
+      <button data-preset="hedged">Hedged BTC</button>
+      <button data-preset="levered">Over-leveraged</button>
+    </div>
+    <div><label for="collateral">Collateral (USD)</label><input id="collateral" inputmode="decimal" value="100000"></div>
+    <div>
+      <div class="pos head"><span>Instrument</span><span>Qty (− short)</span><span>Entry</span><span>Mark</span><span></span></div>
+      <div id="rows"></div>
+      <div class="row" style="margin-top:8px"><button id="add">+ Add position</button></div>
+      <p class="hint">Blank entry means bought at the mark; blank mark uses the instrument's reference price.</p>
+    </div>
+  </section>
+
+  <div class="stack">
+    <section aria-labelledby="h-risk">
+      <h2 id="h-risk">Risk <span id="scenario" class="scenario"></span></h2>
+      <div class="cards" id="cards"></div>
+      <div class="util">
+        <label>Maintenance margin utilization <span id="utilText"></span> <span id="callBadge"></span></label>
+        <div class="bar"><div class="fill" id="utilFill"></div></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-stress">
+      <h2 id="h-stress">Stress</h2>
+      <div class="sliders" id="sliders"></div>
+      <p class="distance" id="distance"></p>
+      <div class="scroll"><table id="stress"></table></div>
+    </section>
+
+    <section aria-labelledby="h-positions">
+      <h2 id="h-positions">Positions</h2>
+      <div class="scroll"><table id="positions"></table></div>
+    </section>
+  </div>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+const usd = new Intl.NumberFormat(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const num = new Intl.NumberFormat(undefined, { maximumFractionDigits: 8 });
+const money = (s) => usd.format(Number(s));
+const signed = (s) => (Number(s) > 0 ? "+" : "") + money(s);
+const pct = (f) => (f >= 999 ? "∞" : (f * 100).toFixed(1) + "%");
+
+const PRESETS = {
+  balanced: { collateral: "100000", positions: [["BTC-PERP", "0.5"], ["ETH-PERP", "5"], ["SOL-PERP", "100"]] },
+  hedged:   { collateral: "100000", positions: [["BTC-USD", "1"], ["BTC-PERP", "-1"]] },
+  levered:  { collateral: "10000",  positions: [["BTC-PERP", "2"], ["ETH-PERP", "20"]] },
+};
+
+let instruments = [];
+const shocks = {};
+
+$("apikey").value = store.get("bulwark.apikey") || "dev-viewer-key";
+$("apikey").addEventListener("change", () => { store.set("bulwark.apikey", $("apikey").value.trim()); init(); });
+
+async function api(path, body) {
+  const res = await fetch(path, {
+    method: body ? "POST" : "GET",
+    headers: { "X-API-Key": $("apikey").value.trim(), "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(res.status === 401 || res.status === 403
+    ? "The API key was rejected. In dev the viewer key is dev-viewer-key."
+    : data.error || res.statusText);
+  return data;
+}
+
+function showError(msg) { $("error").textContent = msg || ""; $("error").style.display = msg ? "block" : "none"; }
+
+function addRow(symbol = instruments[0]?.symbol, qty = "", entry = "", mark = "") {
+  const row = document.createElement("div");
+  row.className = "pos";
+  row.style.marginTop = "6px";
+  const sel = document.createElement("select");
+  sel.setAttribute("aria-label", "Instrument");
+  for (const i of instruments) sel.add(new Option(`${i.symbol}`, i.symbol));
+  sel.value = symbol;
+  const field = (name, v) => {
+    const el = document.createElement("input");
+    el.inputMode = "decimal"; el.value = v; el.dataset.f = name; el.setAttribute("aria-label", name);
+    return el;
+  };
+  const q = field("qty", qty), e = field("entry", entry), m = field("mark", mark);
+  const setRef = () => { m.placeholder = num.format(instruments.find((i) => i.symbol === sel.value)?.ref_price || 0); };
+  setRef();
+  sel.addEventListener("change", setRef);
+  const del = document.createElement("button");
+  del.textContent = "×"; del.title = "Remove"; del.setAttribute("aria-label", "Remove position");
+  del.addEventListener("click", () => { row.remove(); schedule(); });
+  row.append(sel, q, e, m, del);
+  $("rows").append(row);
+}
+
+function loadPreset(name) {
+  const p = PRESETS[name];
+  $("collateral").value = p.collateral;
+  $("rows").replaceChildren();
+  for (const [s, q] of p.positions) addRow(s, q);
+  for (const k in shocks) shocks[k] = 0;
+  renderSliders();
+  schedule();
+}
+
+function request() {
+  const positions = [];
+  for (const row of $("rows").children) {
+    const [sel, q, e, m] = row.querySelectorAll("select, input");
+    if (!q.value.trim()) continue;
+    positions.push({ symbol: sel.value, qty: q.value.trim(), avg_price: e.value.trim() || "0", mark: m.value.trim() || "0" });
+  }
+  return { collateral: $("collateral").value.trim() || "0", positions, shocks };
+}
+
+let timer, seq = 0;
+function schedule() { clearTimeout(timer); timer = setTimeout(evaluate, 150); }
+
+async function evaluate() {
+  const mine = ++seq;
+  try {
+    const r = await api("/v1/whatif", request());
+    if (mine !== seq) return;
+    showError("");
+    render(r);
+  } catch (err) {
+    if (mine === seq) showError(err.message);
+  }
+}
+
+function card(k, v, s = "", cls = "") {
+  return `<div class="card"><div class="k">${k}</div><div class="v ${cls}">${v}</div><div class="s">${s}</div></div>`;
+}
+
+function render(r) {
+  const m = r.shocked || r.summary, base = r.summary;
+  const active = Object.entries(shocks).filter(([, v]) => v);
+  $("scenario").textContent = active.length ? "· scenario " + active.map(([u, v]) => `${u} ${v > 0 ? "+" : ""}${v}%`).join(", ") : "";
+  const was = (k, f = money) => (r.shocked ? "base " + f(base[k]) : "");
+  $("cards").innerHTML = [
+    card("Equity", money(m.equity), was("equity")),
+    card("Unrealized P&L", signed(m.unrealized_pnl), was("unrealized_pnl", signed), Number(m.unrealized_pnl) < 0 ? "bad" : ""),
+    card("Gross exposure", money(m.gross_notional), "net " + money(m.net_notional)),
+    card("Leverage", m.leverage.toFixed(2) + "×", "gross ÷ equity"),
+    card("Initial margin", money(m.initial_margin), "free " + money(m.free_margin), Number(m.free_margin) < 0 ? "warn" : ""),
+    card("Maintenance margin", money(m.maint_margin), "call below this equity"),
+    card("VaR 95% · 1 day", money(m.var_95_1d), was("var_95_1d")),
+    card("VaR 99% · 1 day", money(m.var_99_1d), was("var_99_1d")),
+  ].join("");
+  const u = m.maint_margin_utilization;
+  $("utilText").textContent = pct(u);
+  $("utilFill").style.width = Math.min(u, 1) * 100 + "%";
+  $("utilFill").style.background = u >= 1 ? "var(--bad)" : u >= 0.7 ? "var(--warn)" : "var(--good)";
+  $("callBadge").innerHTML = m.margin_call ? '<span class="badge bad">MARGIN CALL</span>'
+    : u >= 0.7 ? '<span class="badge warn">close to call</span>' : '<span class="badge ok">healthy</span>';
+
+  const d = r.margin_call_at;
+  const fmt = (v) => (v == null ? "<b>none</b>" : `<b>${v > 0 ? "+" : ""}${v.toFixed(2)}%</b>`);
+  $("distance").innerHTML = d.down === 0 && d.up === 0
+    ? '<span class="bad">Already below maintenance margin at current marks.</span>'
+    : `Margin call if every underlying moves ${fmt(d.down)} down or ${fmt(d.up)} up (from base marks).`;
+
+  $("stress").innerHTML = "<tr><th>Uniform move</th><th>Equity</th><th>Utilization</th><th>Status</th></tr>" +
+    r.stress.map((s) => `<tr><td>${s.shock_pct > 0 ? "+" : ""}${s.shock_pct}%</td><td>${money(s.equity)}</td>` +
+      `<td>${pct(s.maint_margin_utilization)}</td><td class="${s.margin_call ? "bad" : "ok"}">${s.margin_call ? "margin call" : "ok"}</td></tr>`).join("");
+
+  $("positions").innerHTML = r.positions.length
+    ? "<tr><th>Instrument</th><th>Qty</th><th>Entry</th><th>Mark</th><th>Notional</th><th>uP&amp;L</th><th>IM</th><th>MM</th></tr>" +
+      r.positions.map((p) => `<tr><td>${p.symbol}</td><td>${num.format(p.qty)}</td><td>${num.format(p.avg_price)}</td>` +
+        `<td>${num.format(p.mark)}</td><td>${money(p.notional)}</td><td class="${Number(p.unrealized_pnl) < 0 ? "bad" : ""}">${signed(p.unrealized_pnl)}</td>` +
+        `<td>${money(p.initial_margin)}</td><td>${money(p.maint_margin)}</td></tr>`).join("")
+    : '<tr><td class="hint">No positions yet. Add one or pick a preset.</td></tr>';
+}
+
+function renderSliders() {
+  const unders = [...new Set(instruments.map((i) => i.underlying))];
+  $("sliders").innerHTML = unders.map((u) =>
+    `<div class="slider"><label for="sh-${u}"><span>${u} price shock</span><output id="out-${u}">${shocks[u] || 0}%</output></label>` +
+    `<input type="range" id="sh-${u}" min="-50" max="50" step="1" value="${shocks[u] || 0}" data-u="${u}"></div>`).join("");
+  for (const el of $("sliders").querySelectorAll("input")) {
+    el.addEventListener("input", () => {
+      shocks[el.dataset.u] = Number(el.value);
+      $("out-" + el.dataset.u).textContent = (el.value > 0 ? "+" : "") + el.value + "%";
+      schedule();
+    });
+  }
+}
+
+async function init() {
+  // The API calls are relative, so the page only works when the admin service serves it.
+  if (!location.protocol.startsWith("http")) {
+    $("error").innerHTML = 'This page talks to the admin API, so open it from the admin service: ' +
+      '<a href="http://localhost:7090/ui">http://localhost:7090/ui</a> (run <code>make demo</code> or <code>make up</code> first).';
+    $("error").style.display = "block";
+    return;
+  }
+  try {
+    instruments = await api("/v1/instruments");
+    showError("");
+  } catch (err) {
+    showError(err.message);
+    return;
+  }
+  for (const i of instruments) shocks[i.underlying] ??= 0;
+  renderSliders();
+  if (!$("rows").children.length) loadPreset("balanced");
+  else schedule();
+}
+
+$("add").addEventListener("click", () => addRow());
+$("rows").addEventListener("input", schedule);
+$("rows").addEventListener("change", schedule);
+$("collateral").addEventListener("input", schedule);
+for (const b of document.querySelectorAll("[data-preset]")) b.addEventListener("click", () => loadPreset(b.dataset.preset));
+init();
+</script>
+</body>
+</html>
